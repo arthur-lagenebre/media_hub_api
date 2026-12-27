@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+    }
+  },
+  "enabledPlugins": {
+    "security-guidance@claude-plugins-official": true,
+    "claude-security@claude-plugins-official": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/confirm-night.py\"" }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-git.py\"" }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(//c/Projets/media_hub/**)",
+      "Read(//c/Projets/media_library/**)",
+      "Read(//c/Projets/media_workshop/**)",
+      "Bash(dotnet build src *)",
+      "Bash(dotnet test)",
+      "Bash(dotnet test --filter-class *)",
+      "Bash(dotnet test --filter-method *)",
+      "Bash(dotnet format style MediaHub.slnx --verify-no-changes *)",
+      "Bash(python parity/parity.py *)",
+      "Bash(python parity/bases.py *)",
+      "Bash(python parity/jobs.py *)",
+      "Bash(python parity/corrections.py *)",
+      "Bash(python parity/enrich.py *)",
+      "Bash(python parity/demandes.py *)",
+      "Bash(python parity/boite.py *)",
+      "Bash(python parity/pages.py *)",
+      "Bash(python parity/commandes.py *)",
+      "PowerShell(dotnet build src *)",
+      "PowerShell(dotnet test)",
+      "PowerShell(dotnet test --filter-class *)",
+      "PowerShell(dotnet test --filter-method *)",
+      "PowerShell(dotnet format style MediaHub.slnx --verify-no-changes *)",
+      "PowerShell(python parity/parity.py *)",
+      "PowerShell(python parity/bases.py *)",
+      "PowerShell(python parity/jobs.py *)",
+      "PowerShell(python parity/corrections.py *)",
+      "PowerShell(python parity/enrich.py *)",
+      "PowerShell(python parity/demandes.py *)",
+      "PowerShell(python parity/boite.py *)",
+      "PowerShell(python parity/pages.py *)",
+      "PowerShell(python parity/commandes.py *)"
+    ],
+    "ask": [
+      "Bash(python parity/musicbrainz_reel.py *)",
+      "Bash(dotnet add *)",
+      "Bash(dotnet package add *)",
+      "PowerShell(python parity/musicbrainz_reel.py *)",
+      "PowerShell(dotnet add *)",
+      "PowerShell(dotnet package add *)"
+    ],
+    "deny": [
+      "Edit(//c/Projets/media_hub/**)",
+      "Edit(//c/Projets/media_library/**)",
+      "Edit(//c/Projets/media_workshop/**)",
+      "Edit(/src/Data/Schema.cs)"
+    ]
+  }
+}

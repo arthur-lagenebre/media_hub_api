@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>MediaHub</RootNamespace>
+    <AssemblyName>media-hub-api</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MediaWorkshopRoot)src/MediaWorkshop.Core/MediaWorkshop.Core.csproj" />
+  </ItemGroup>
+</Project>

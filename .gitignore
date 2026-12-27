@@ -1,0 +1,46 @@
+# Compilation et tests .NET
+bin/
+obj/
+TestResults/
+*.binlog
+
+# Outils de qualité (crapper, dryer, mutator)
+target/
+.metrics/
+
+# Python (bancs de parité)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Données du hub : jamais de base, de sauvegarde ni de médiathèque.
+# Pas de règle « data/ » : sous Windows, elle masquerait aussi src/Data/.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+media_hub-*.zip
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Images Docker enregistrées pour le NAS
+*.tar
+
+# Réglages propres à chaque poste
+.claude/settings.local.json
+.claude/worktrees/
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Fichiers temporaires et système
+*.log
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db

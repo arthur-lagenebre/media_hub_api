@@ -1,0 +1,40 @@
+# ATTENTION : ce serveur ne livre pas l'interface web. Remplacer media_hub par lui la retire au navigateur et à la télé : « / » répond 401. Seuls les clients de l'API continuent de marcher.
+# À fondre dans deploy/docker-compose.yml de media_hub (remplacer le bloc du service, pas deux « -f » : Compose 2.33 les refuse, « security_opt … must be unique ») : ce service remplace media_hub, avec le même nom de conteneur, les mêmes variables et les mêmes volumes que le fichier de media_hub.
+# Reporter ensuite ce qui avait été adapté sur place : HUB_INBOX et son volume, les deux ensemble (sans eux, les envois vont dans /data/inbox), les « :ro » retirés, les valeurs écrites à la place des ${…}.
+# Dans le service, seuls changent l'image et pull_policy (ajoutée). Les commandes d'administration s'écrivent `dotnet /app/media-hub-api.dll user …` au lieu de `python -m hub user …`. La base et HUB_DATA sont repris tels quels.
+services:
+  media_hub:
+    image: media_hub_api:local     # à remplacer par l'étiquette chargée sur le NAS (media_hub_api:X.Y.Z) : README.md, « Porter l'image sur le NAS »
+    pull_policy: never             # cette image n'est publiée nulle part : ne jamais la chercher sur Docker Hub (« Pull images » de TrueNAS le fait quand même et échoue : ne pas l'utiliser)
+    container_name: media-hub
+    restart: unless-stopped
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
+    user: "${PUID:-1000}:${PGID:-1000}"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HUB_SRV: /srv
+      HUB_DATA: /data
+      HUB_FFMPEG: /opt/ffmpeg
+      HUB_BIND: 0.0.0.0
+      HUB_PORT: "8080"             # le même port : serve.json ne change pas
+      HUB_PASSWORD: "${HUB_PASSWORD:?définis HUB_PASSWORD dans le fichier .env (sinon le serveur serait ouvert à tout le réseau local)}"
+      HUB_ADMIN: ${HUB_ADMIN:-admin}
+      HUB_MAX_STREAMS: "2"
+      HUB_AUTOSCAN_HOURS: "6"
+      HUB_INBOX_KEEP_FREE: "${HUB_INBOX_KEEP_FREE:-10240}"
+      HUB_INBOX_MAX_UPLOADS: "${HUB_INBOX_MAX_UPLOADS:-2}"
+      TMDB_KEY: ${TMDB_KEY}
+      HUB_DISCORD_URL: ${HUB_DISCORD_URL:-}
+      HUB_DISCORD_TOKEN: ${HUB_DISCORD_TOKEN:-}
+    volumes:
+      - ${APPS}/media_hub-data:/data
+      - ${APPS}/ffmpeg:/opt/ffmpeg:ro
+      - ${MEDIA}/Films:/srv/Films:ro
+      - ${MEDIA}/Series:/srv/Series:ro
+      - ${MEDIA}/Musique:/srv/Musique:ro
+      - ${MEDIA}/Livres:/srv/Livres:ro

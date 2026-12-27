@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/MediaHub.Api.csproj" />
+  <Project Path="tests/MediaHub.Tests.csproj" />
+</Solution>

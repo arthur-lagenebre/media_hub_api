@@ -1,0 +1,3 @@
+# Fins de ligne LF partout, quel que soit core.autocrlf du poste :
+# le texte de --help est une chaîne brute, ses fins de ligne passent dans la sortie.
+* text=auto eol=lf
