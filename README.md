@@ -1,5 +1,10 @@
 # media_hub_api
 
+[![Tests](https://github.com/arthur-lagenebre/media_hub_api/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/arthur-lagenebre/media_hub_api/actions/workflows/tests.yml)
+![Nombre de tests](https://github.com/arthur-lagenebre/media_hub_api/blob/badges/tests.svg?raw=true)
+![Version de l'API](https://github.com/arthur-lagenebre/media_hub_api/blob/badges/api.svg?raw=true)
+![Version de media_hub reprise](https://github.com/arthur-lagenebre/media_hub_api/blob/badges/version.svg?raw=true)
+
 L'API de `media_hub` en C# / .NET 10. Elle remplace le hub Python avec le même contrat (`docs/api.md` de media_hub), la même base `hub.db`, les mêmes jetons et les mêmes mots de passe : un client de l'API n'a rien à changer, sauf dans de rares cas (voir les [écarts connus](docs/PORTAGE.md#écarts-connus)). Elle ne sert pas l'interface web. Elle crée et migre la base, scanne, enrichit et répond seule à toutes les routes de l'API ; il n'y a plus de relais. L'état du portage est dans [docs/PORTAGE.md](docs/PORTAGE.md).
 
 ```text
@@ -144,6 +149,8 @@ for banc in parity bases jobs corrections enrich demandes boite pages commandes;
   python parity/$banc.py --hub ../media_hub --api "$api"
 done
 ```
+
+Sur GitHub, chaque pull request et chaque push sur `main` lancent la compilation, les tests et le style sous Linux (`.github/workflows/tests.yml`), sans les bancs. Le secret `MEDIA_WORKSHOP_KEY` y donne la lecture de media_workshop, qui est privé : une clé de déploiement. Sur `main`, elle refait aussi les badges ci-dessus (nombre de tests, version de l'API, version de media_hub reprise) dans la branche `badges`.
 
 Compiler le projet de l'API, pas la solution : `MediaWorkshop.Core` n'est pas dans `MediaHub.slnx` et serait sinon compilé en Debug.
 
