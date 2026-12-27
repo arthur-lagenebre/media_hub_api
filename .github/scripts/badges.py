@@ -32,6 +32,7 @@ def only(pattern, text, what):
 
 
 def tests_badge(output):
+    output = re.sub(r"\x1b\[[\d;]*m", "", output)          # sur GitHub, dotnet test écrit en couleur
     passed, failed, skipped = (int(only(rf"^\s*{name}: (\d+)\s*$", output, name)) for name in ("succeeded", "failed", "skipped"))
     if failed or not passed:
         sys.exit(f"{passed} réussis, {failed} en échec : pas de badge")
