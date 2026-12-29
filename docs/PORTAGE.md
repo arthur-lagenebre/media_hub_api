@@ -109,6 +109,13 @@ Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la
 
 MusicBrainz a répondu 32 fois : 13 en 200, 3 en 404, 16 en 503, ces derniers tous au C#. Il a réessayé ; une recherche a épuisé ses quatre essais, et la même, posée ensuite par le hub Python, a réussi.
 
+Rejoué le 29/12/2026 sous Windows, avec Python 3.14.7, dans les mêmes conditions et avec l'accord du propriétaire. Il y a eu deux passages :
+
+- **Premier passage** : 38 comparaisons, 4 écarts, venus tous de la fiche de Björk. Le C# a reçu 503 à ses quatre essais, et sa fiche manque donc dans le journal des fiches, dans les fiches gardées (mesurées deux fois) et dans la page de Björk. Sur 50 appels réels, MusicBrainz a renvoyé 30 réponses 503.
+- **Second passage** : 38 comparaisons, 0 écart. Sur 51 appels réels, il y a eu 35 réponses 503. Le relais a arrêté Wikidata 14 fois, et rien d'autre n'est sorti.
+
+Les 503 vont toujours au C# : le banc interroge les hubs dans l'ordre C#, puis Python, et le relais ne garde pas une réponse 503. Le hub Python ne reçoit donc que des réponses déjà gardées. Ces chiffres ne disent pas lequel des deux hubs résiste le mieux aux vagues.
+
 Le même jour, avec `--direct` : sans relais, chaque hub appelle lui-même MusicBrainz, Wikidata et Wikipédia en HTTPS, avec son vrai `User-Agent`. 11 comparaisons, 0 écart au dernier passage : quatre fiches avec leur résumé Wikipédia en français, pages, trois recherches, création d'une demande d'artiste, journal. Les écarts des deux passages précédents venaient de MusicBrainz :
 
 - Il répond 503 par vagues de quelques secondes (`Retry-After: 1`, `X-RateLimit-Zone: global` : sa charge, pas le client). Une vague peut durer plus que les quatre essais d'un hub, environ 3,4 s : la recherche rend alors 502, et il suffit de la refaire. Sur 16 recherches à des moments tirés au hasard : 3 échecs pour le C#, 2 pour le hub Python.
