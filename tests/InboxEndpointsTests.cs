@@ -55,6 +55,23 @@ public sealed class InboxEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheNewestFileComesFirst()
+    {
+        Accounts();
+        await SendAsync("?name=a.mkv", "a", "alice");
+        await SendAsync("?name=z.mkv", "z", "alice");
+        await SendAsync("?name=b.mkv", "b", "bob");
+        DateTime now = DateTime.UtcNow;
+
+        foreach ((string name, int age) in new[] { ("a.mkv", 60), ("z.mkv", 120), ("b.mkv", 0) })
+            File.SetLastWriteTimeUtc(Directory.EnumerateFiles(_config.Inbox, name, SearchOption.AllDirectories).Single(), now.AddSeconds(-age));
+
+        JsonArray files = (await ListAsync("", "chef"))["files"]!.AsArray();
+        long seconds = (long)Math.Floor((now - DateTime.UnixEpoch).TotalSeconds);
+        Assert.Equal(["b.mkv 0", "a.mkv 60", "z.mkv 120"], files.Select(x => $"{x!["name"]} {seconds - (long)x["date"]!}"));
+    }
+
+    [Fact]
     public async Task SendingNeedsTheRight()
     {
         Assert.Equal((NoAccount, NoAccount), (await SendAsync("?name=a.mkv", "x"), await SaidAsync(await _hub.GetAsync("/api/inbox?mine=1"))));
