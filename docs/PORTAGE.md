@@ -283,6 +283,7 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 ## Non vérifié
 
 - Depuis le retrait de l'interface (26/12/2026), les neuf bancs et l'essai de l'image lancée comme le service du compose sont rejoués sous Linux (voir « Sous Linux et en conteneur »), ainsi que `deploiement.py` (voir « Répétition du déploiement »). Les trois sont passés sur l'image du 27/12/2026 à 14 h, ainsi qu'un essai de lecture et `restes.py`. L'image complète est reconstruite et essayée le 26/12/2026 sur des volumes jetables : ni `.env`, ni base, ni archive, ni code source dedans ; refus sans base et sur une base sans compte, démarrage avec `HUB_PASSWORD` ou un compte existant ; connexion, scan, plan de lecture, image réduite, vidéo recopiée avec son converti et vidéo ré-encodée. Reconstruite le même jour avec la correction de l'AC-3 et de l'E-AC-3 recopiés : flux complets depuis le début et après un saut (`start`).
+- La correction de la clé de tri du 29/12/2026 n'est essayée ni en image ni par `deploiement.py` : à rejouer sur la prochaine image.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - Le déploiement : `deploy/docker-compose.extrait.yml` n'est lancé ni sur le vrai NAS (interface de TrueNAS, ACL des datasets, copie par le réseau), ni derrière le vrai tailscale, ni sur une copie du vrai `hub.db`, ni sur la vraie médiathèque. L'image n'est construite que pour amd64.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
