@@ -43,6 +43,11 @@ public sealed class InboxEndpointsTests : IAsyncLifetime
         Assert.Equal((6, InboxNames.Extensions.Length, """[{"account": "Alice", "dir": "a/b", "name": "film.mkv", "size": 6, "user": "Alice", "deleted": false}]"""), ((int)mine["used"]!, mine["extensions"]!.AsArray().Count, Files(mine)));
 
         _db.Execute("DELETE FROM users WHERE id='bob'");
+        DateTime sent = DateTime.UtcNow;
+
+        foreach (string file in Directory.EnumerateFiles(_config.Inbox, "*", SearchOption.AllDirectories))
+            File.SetLastWriteTimeUtc(file, sent);        // les deux envois peuvent tomber dans deux secondes : à la même date, l'ordre est celui des comptes
+
         JsonObject all = await ListAsync("", "chef");
         Assert.Equal("""[{"account": "Alice", "dir": "a/b", "name": "film.mkv", "size": 6, "user": "Alice", "deleted": false}, {"account": "Bob", "dir": "", "name": "autre.mkv", "size": 3, "user": "Bob", "deleted": true}]""", Files(all));
         Assert.Null(all["used"]);
