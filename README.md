@@ -154,7 +154,7 @@ Sur GitHub, chaque pull request et chaque push sur `main` lancent la compilation
 
 Compiler le projet de l'API, pas la solution : `MediaWorkshop.Core` n'est pas dans `MediaHub.slnx` et serait sinon compilé en Debug.
 
-Chaque banc lance le hub Python et cette API, chacun sur sa copie de la même médiathèque inventée. Il leur envoie les mêmes requêtes ou les mêmes commandes, puis compare les réponses, les tables et les fichiers. Aucun ne touche une vraie médiathèque. Aucun n'est fait pour appeler le vrai TMDB ni le vrai MusicBrainz (sauf `musicbrainz_reel.py`, à lancer exprès). Dans `enrich.py`, `demandes.py` et `restes.py`, les deux serveurs parlent à un faux service local (`parity/fakeweb.py`, et `HUB_WEB_FAKE` pour le C#), et un proxy fermé bloque toute autre sortie. Les autres bancs du tableau n'ont pas ce proxy : ils vident `TMDB_KEY` et ne demandent rien au web. Comme le hub Python lirait sinon la clé du `.env` de media_library, qu'il trouve seul, `jobs.keyless` lui donne en `HUB_REPO` une copie de `libraries` sans `.env`.
+Chaque banc lance le hub Python et cette API, chacun sur sa copie de la même médiathèque inventée. Il leur envoie les mêmes requêtes ou les mêmes commandes, puis compare les réponses, les tables et les fichiers. Aucun ne touche une vraie médiathèque. Aucun n'est fait pour appeler le vrai TMDB ni le vrai MusicBrainz (sauf `musicbrainz_reel.py` et `tmdb_reel.py`, à lancer exprès). Dans `enrich.py`, `demandes.py` et `restes.py`, les deux serveurs parlent à un faux service local (`parity/fakeweb.py`, et `HUB_WEB_FAKE` pour le C#), et un proxy fermé bloque toute autre sortie. Les autres bancs du tableau n'ont pas ce proxy : ils vident `TMDB_KEY` et ne demandent rien au web. Comme le hub Python lirait sinon la clé du `.env` de media_library, qu'il trouve seul, `jobs.keyless` lui donne en `HUB_REPO` une copie de `libraries` sans `.env`.
 
 | Banc | Ce qu'il compare |
 | --- | --- |
@@ -177,6 +177,8 @@ Deux autres essais se lancent à part, avec les mêmes `--hub` et `--api` : `cla
 Pour les envois refusés de la boîte de réception, sous Windows ou Linux : `charge.py` vérifie qu'aucune réponse ne se perd quand ils arrivent en nombre, `refus.py` montre quand la réponse arrive et comment la connexion se coupe.
 
 `deploiement.py` répète le déploiement avec Docker : le compose de media_hub avec l'extrait de `deploy/`, sur une base factice ou, avec `--base`, sur la copie d'un vrai `hub.db` (ou une sauvegarde `.zip`), jamais modifiée. Son en-tête donne les images à construire.
+
+`tmdb_reel.py` fait appeler le vrai TMDB aux deux hubs, avec la clé du `.env` de media_library, qu'il n'affiche jamais. Il compare les séries, les sagas, les personnes, la recherche des demandes, les tables et les affiches. Il se lance à part, avec les mêmes `--hub` et `--api`, et seulement avec l'accord du propriétaire.
 
 `reprise.py` compare les points de reprise sur image clé (`/api/play/<id>/start`), instant par instant, sur quatre films ; il se lance à part, avec les mêmes `--hub` et `--api`.
 
