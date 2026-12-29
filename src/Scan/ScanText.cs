@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace MediaHub.Scan;
 
@@ -79,9 +78,28 @@ public static partial class ScanText
     /// <summary>Titre pour classer : sans accents ni casse, les nombres comptés comme tels (« Rocky 2 » avant « Rocky 10 ») et sans caractère invisible.</summary>
     public static string SortKey(string title)
     {
-        string plain = string.Concat(Fold(title).EnumerateRunes().Where(x => !IsInvisible(x)).Select(x => x.ToString()));
+        StringBuilder key = new(), number = new();
 
-        return Digits().Replace(plain, x => ZeroFill(x.Value, 6));
+        foreach (Rune rune in Fold(title).EnumerateRunes().Where(x => !IsInvisible(x)))
+        {
+            if (Rune.GetUnicodeCategory(rune) == UnicodeCategory.DecimalDigitNumber)        // le \d de Python : tous les chiffres décimaux, même hors du plan de base, que le \d de .NET ne voit pas
+            {
+                number.Append(rune.ToString());
+                continue;
+            }
+
+            key.Append(ZeroFilled(number)).Append(rune.ToString());
+        }
+
+        return key.Append(ZeroFilled(number)).ToString();
+    }
+
+    /// <summary>Le nombre en cours, sur six chiffres au moins, puis vidé ; rien s'il n'y en a pas.</summary>
+    private static string ZeroFilled(StringBuilder number)
+    {
+        string digits = number.Length == 0 ? string.Empty : ZeroFill(number.ToString(), 6);
+        number.Clear();
+        return digits;
     }
 
     /// <summary>Le texte sans ses caractères invisibles de mise en forme, hors les deux liants, ni ses espaces aux bords.</summary>
@@ -174,7 +192,4 @@ public static partial class ScanText
     private static Dictionary<int, string> Table(string data) => data.Split(' ').Select(x => x.Split('=')).ToDictionary(x => int.Parse(x[0], NumberStyles.HexNumber), x => string.Concat(x[1].Split(',').Select(y => char.ConvertFromUtf32(int.Parse(y, NumberStyles.HexNumber)))));
 
     private static (int, int)[] Ranges(string data) => [.. data.Split(' ').Select(x => x.Split('-')).Select(x => (int.Parse(x[0], NumberStyles.HexNumber), int.Parse(x[^1], NumberStyles.HexNumber)))];
-
-    [GeneratedRegex(@"\d+")]
-    private static partial Regex Digits();
 }
