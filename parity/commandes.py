@@ -132,7 +132,7 @@ def compare(hub, api, root):
         conn.execute("DELETE FROM kv WHERE key LIKE 'prefs:%'")
         conn.commit()
         conn.close()
-        env = {**jobs.os.environ, "HUB_DATA": str(root / side / "data"), "HUB_SRV": str(root / side / "srv"), "PYTHONIOENCODING": "utf-8", "TMDB_KEY": ""}
+        env = {**jobs.os.environ, "HUB_DATA": str(root / side / "data"), "HUB_SRV": str(root / side / "srv"), "PYTHONIOENCODING": "utf-8", **jobs.keyless(cwd)}
         env.pop("HUB_PASSWORD", None)
         sides[side] = (command, cwd, env)
 

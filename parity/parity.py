@@ -11,6 +11,7 @@ from pathlib import Path
 
 import book_fixtures, catalogue, music_fixtures, scans, voulus
 from cleanup import remove_tree
+from jobs import keyless
 
 ADMIN = "mot de passe admin"
 WINDOWS = os.name == "nt"
@@ -338,7 +339,7 @@ def main():
         cover.write_bytes(picture)          # l'image des fixtures est trop petite pour que ffmpeg la lise : sans celle-ci, aucune réduction ne serait comparée
 
     def start(command, **env):
-        running.append(subprocess.Popen(command, cwd=hub if command[0] == sys.executable else None, env={**os.environ, "HUB_SRV": str(root / "srv"), "HUB_INBOX_KEEP_FREE": "0", "TMDB_KEY": "", **{k: str(v) for k, v in env.items()}},
+        running.append(subprocess.Popen(command, cwd=hub if command[0] == sys.executable else None, env={**os.environ, "HUB_SRV": str(root / "srv"), "HUB_INBOX_KEEP_FREE": "0", **keyless(hub if command[0] == sys.executable else None), **{k: str(v) for k, v in env.items()}},
                                         stdout=subprocess.DEVNULL, **({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True})))
         wait(int(env["HUB_PORT"]))
         return running[-1]
