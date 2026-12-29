@@ -160,11 +160,7 @@ class Bench:
     def sanscle(self):
         """Sans TMDB_KEY : tout ce qui demande TMDB est refusé, sans appel ; MusicBrainz reste permis. Le faux service note les appels."""
         fakes = {"py": FakeWeb({}), "cs": FakeWeb({})}
-        # le hub Python lit sinon la clé du .env de media_library, qu'il trouve seul : on lui donne une copie de `libraries`, sans .env ni dossier parent qui en ait un
-        repo = self.root / "sans-env" / "media_library"
-        if not repo.exists():
-            shutil.copytree(Path(os.environ.get("HUB_REPO") or Path(self.hub).resolve().parent / "media_library") / "libraries", repo / "libraries", ignore=shutil.ignore_patterns("__pycache__"))
-        py, cs = self.pair({"TMDB_KEY": "", "HUB_REPO": str(repo)}, {side: f.url for side, f in fakes.items()})
+        py, cs = self.pair({"TMDB_KEY": ""}, {side: f.url for side, f in fakes.items()})
         try:
             self.accounts(py, cs)
             ids = self.ids(py)

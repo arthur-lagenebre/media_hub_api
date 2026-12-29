@@ -8,6 +8,8 @@ Ce qui est tiré au hasard ou daté (la clé des sessions, l'identifiant d'un co
 import argparse, http.client, os, re, shlex, shutil, signal, socket, sqlite3, subprocess, sys, tempfile, time
 from pathlib import Path
 
+from jobs import keyless
+
 WINDOWS = os.name == "nt"
 PASSWORD = "mot de passe admin"
 MESSAGE = re.compile(r"^(?:RuntimeError: |SystemExit: )?((?:ATTENTION : |la migration |HUB_ADMIN invalide).*)$")
@@ -127,7 +129,7 @@ def run(command, cwd, data, srv, env):
     """Démarre un serveur ; dès qu'il répond, l'arrête (Ctrl+Break, SIGINT ailleurs). Rend (répondait-il, ce qu'il a dit d'utile)."""
     port = free_port()
     process = subprocess.Popen(command, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                               env={**os.environ, "HUB_DATA": str(data), "HUB_SRV": str(srv), "HUB_PORT": str(port), "HUB_INBOX_KEEP_FREE": "0", "TMDB_KEY": "", "PYTHONIOENCODING": "utf-8", **env},
+                               env={**os.environ, "HUB_DATA": str(data), "HUB_SRV": str(srv), "HUB_PORT": str(port), "HUB_INBOX_KEEP_FREE": "0", **keyless(cwd), "PYTHONIOENCODING": "utf-8", **env},
                                **({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}))
     served = False
     for _ in range(600):

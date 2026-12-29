@@ -1,0 +1,112 @@
+using MediaHub.Scan;
+
+namespace MediaHub.Tests;
+
+/// <summary>Les cas limites de texte que les bancs ne rencontrent pas (chiffres hors du plan de base, séparateurs \x1c à \x1f, « İ », sigma final, entités suivies d'emojis) : valeurs attendues tirées du hub Python.</summary>
+public sealed class ScanTextLimitsTests
+{
+    [Theory]
+    [InlineData("Vol \U0001d7cf\U0001d7d0", "vol 0000\U0001d7cf\U0001d7d0")]
+    [InlineData("Part \U00011069", "part 00000\U00011069")]
+    [InlineData("Tome \u0662\u0665", "tome 0000\u0662\u0665")]
+    [InlineData("a1\U0001d7cf2b", "a0001\U0001d7cf2b")]
+    [InlineData("\u001cTitre\u001f", "\u001ctitre\u001f")]
+    [InlineData("a\u001db\u001ec", "a\u001db\u001ec")]
+    [InlineData("\u001c\u001d\u001e\u001f", "\u001c\u001d\u001e\u001f")]
+    [InlineData("\u0130stanbul", "istanbul")]
+    [InlineData("\u039f\u0394\u039f\u03a3", "\u03bf\u03b4\u03bf\u03c3")]
+    [InlineData("\u03a3\u039f\u03a6\u0399\u0391", "\u03c3\u03bf\u03c6\u03b9\u03b1")]
+    [InlineData("Stra\u00dfe", "strasse")]
+    [InlineData("\ufb03x", "ffix")]
+    [InlineData("\U0001f600 10", "\U0001f600 000010")]
+    public void SortKeysMatchPython(string text, string expected) => Assert.Equal(expected, ScanText.SortKey(text));
+
+    [Theory]
+    [InlineData("Vol \U0001d7cf\U0001d7d0", "Vol \U0001d7cf\U0001d7d0")]
+    [InlineData("Part \U00011069", "Part \U00011069")]
+    [InlineData("Tome \u0662\u0665", "Tome \u0662\u0665")]
+    [InlineData("a1\U0001d7cf2b", "a1\U0001d7cf2b")]
+    [InlineData("\u001cTitre\u001f", "Titre")]
+    [InlineData("a\u001db\u001ec", "a\u001db\u001ec")]
+    [InlineData("\u001c\u001d\u001e\u001f", "")]
+    [InlineData("\u0130stanbul", "\u0130stanbul")]
+    [InlineData("\u039f\u0394\u039f\u03a3", "\u039f\u0394\u039f\u03a3")]
+    [InlineData("\u03a3\u039f\u03a6\u0399\u0391", "\u03a3\u039f\u03a6\u0399\u0391")]
+    [InlineData("Stra\u00dfe", "Stra\u00dfe")]
+    [InlineData("\ufb03x", "\ufb03x")]
+    [InlineData("\U0001f600 10", "\U0001f600 10")]
+    public void CleanTextMatchesPython(string text, string expected) => Assert.Equal(expected, ScanText.Clean(text));
+
+    [Theory]
+    [InlineData("Vol \U0001d7cf\U0001d7d0", "vol \U0001d7cf\U0001d7d0")]
+    [InlineData("Part \U00011069", "part \U00011069")]
+    [InlineData("Tome \u0662\u0665", "tome \u0662\u0665")]
+    [InlineData("a1\U0001d7cf2b", "a1\U0001d7cf2b")]
+    [InlineData("\u001cTitre\u001f", "\u001ctitre\u001f")]
+    [InlineData("a\u001db\u001ec", "a\u001db\u001ec")]
+    [InlineData("\u001c\u001d\u001e\u001f", "\u001c\u001d\u001e\u001f")]
+    [InlineData("\u0130stanbul", "istanbul")]
+    [InlineData("\u039f\u0394\u039f\u03a3", "\u03bf\u03b4\u03bf\u03c3")]
+    [InlineData("\u03a3\u039f\u03a6\u0399\u0391", "\u03c3\u03bf\u03c6\u03b9\u03b1")]
+    [InlineData("Stra\u00dfe", "strasse")]
+    [InlineData("\ufb03x", "ffix")]
+    [InlineData("\U0001f600 10", "\U0001f600 10")]
+    public void FoldMatchesPython(string text, string expected) => Assert.Equal(expected, ScanText.Fold(text));
+
+    [Theory]
+    [InlineData("Vol \U0001d7cf\U0001d7d0", "V")]
+    [InlineData("Part \U00011069", "P")]
+    [InlineData("Tome \u0662\u0665", "T")]
+    [InlineData("a1\U0001d7cf2b", "A")]
+    [InlineData("\u001cTitre\u001f", "T")]
+    [InlineData("a\u001db\u001ec", "A")]
+    [InlineData("\u001c\u001d\u001e\u001f", "#")]
+    [InlineData("\u0130stanbul", "I")]
+    [InlineData("\u039f\u0394\u039f\u03a3", "#")]
+    [InlineData("\u03a3\u039f\u03a6\u0399\u0391", "#")]
+    [InlineData("Stra\u00dfe", "S")]
+    [InlineData("\ufb03x", "#")]
+    [InlineData("\U0001f600 10", "#")]
+    public void InitialsMatchPython(string text, string expected) => Assert.Equal(expected, ScanText.Initial(text));
+
+    [Theory]
+    [InlineData("Vol \U0001d7cf\U0001d7d0", "Vol \U0001d7cf\U0001d7d0")]
+    [InlineData("Part \U00011069", "Part \U00011069")]
+    [InlineData("Tome \u0662\u0665", "Tome \u0662\u0665")]
+    [InlineData("a1\U0001d7cf2b", "a1\U0001d7cf2b")]
+    [InlineData("\u001cTitre\u001f", "Titre")]
+    [InlineData("a\u001db\u001ec", "a\u001db\u001ec")]
+    [InlineData("\u001c\u001d\u001e\u001f", "")]
+    [InlineData("\u0130stanbul", "\u0130stanbul")]
+    [InlineData("\u039f\u0394\u039f\u03a3", "\u039f\u0394\u039f\u03a3")]
+    [InlineData("\u03a3\u039f\u03a6\u0399\u0391", "\u03a3\u039f\u03a6\u0399\u0391")]
+    [InlineData("Stra\u00dfe", "Stra\u00dfe")]
+    [InlineData("\ufb03x", "\ufb03x")]
+    [InlineData("\U0001f600 10", "\U0001f600 10")]
+    public void StripMatchesPython(string text, string expected) => Assert.Equal(expected, ScanText.Strip(text));
+
+    [Theory]
+    [InlineData("Vol \U0001d7cf\U0001d7d0", new[] { "Vol", "\U0001d7cf\U0001d7d0" })]
+    [InlineData("Part \U00011069", new[] { "Part", "\U00011069" })]
+    [InlineData("Tome \u0662\u0665", new[] { "Tome", "\u0662\u0665" })]
+    [InlineData("a1\U0001d7cf2b", new[] { "a1\U0001d7cf2b" })]
+    [InlineData("\u001cTitre\u001f", new[] { "Titre" })]
+    [InlineData("a\u001db\u001ec", new[] { "a", "b", "c" })]
+    [InlineData("\u001c\u001d\u001e\u001f", new string[0])]
+    [InlineData("\u0130stanbul", new[] { "\u0130stanbul" })]
+    [InlineData("\u039f\u0394\u039f\u03a3", new[] { "\u039f\u0394\u039f\u03a3" })]
+    [InlineData("\u03a3\u039f\u03a6\u0399\u0391", new[] { "\u03a3\u039f\u03a6\u0399\u0391" })]
+    [InlineData("Stra\u00dfe", new[] { "Stra\u00dfe" })]
+    [InlineData("\ufb03x", new[] { "\ufb03x" })]
+    [InlineData("\U0001f600 10", new[] { "\U0001f600", "10" })]
+    public void WordsMatchPython(string text, string[] expected) => Assert.Equal(expected, ScanText.Words(text));
+
+    [Theory]
+    [InlineData("&\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600;", "&\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600;")]
+    [InlineData("&amp\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600;", "&\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600;")]
+    [InlineData("&amp\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600;", "&\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600;")]
+    [InlineData("&CounterClockwiseContourIntegral;", "\u2233")]
+    [InlineData("&notin\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600x;", "\u00acin\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600x;")]
+    [InlineData("&eacute\U0001f600;", "\u00e9\U0001f600;")]
+    public void EntitiesMatchPython(string text, string expected) => Assert.Equal(expected, BookScanner.Unescape(text));
+}

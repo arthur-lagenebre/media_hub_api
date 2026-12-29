@@ -6,7 +6,7 @@ Comparés : le premier scan lancé au démarrage et l'analyse des vidéos qui le
 sur le disque, le nettoyage des fichiers parasites (simulation puis effacement, et ce qui reste sur le disque), le libellé d'une bibliothèque, le vidage des images, et le bot Discord
 (un faux bot local par serveur, dont on compare aussi ce qu'il a reçu). Ce qui est daté ou tiré au hasard est masqué ; ffmpeg doit être dans le PATH.
 """
-import argparse, http.client, http.server, json, os, re, shlex, shutil, signal, socket, sqlite3, subprocess, sys, tempfile, threading, time
+import argparse, atexit, http.client, http.server, json, os, re, shlex, shutil, signal, socket, sqlite3, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 from cleanup import remove_tree
@@ -14,6 +14,21 @@ from cleanup import remove_tree
 WINDOWS = os.name == "nt"
 ADMIN = "mot de passe admin"
 CLOCK = {"queued", "started", "ended", "created", "updated", "seconds"}
+
+
+_KEYLESS = {}
+
+
+def keyless(hub):
+    """L'environnement d'un serveur sans clé TMDB. Vider TMDB_KEY ne suffit pas : le hub Python lirait la clé du .env de media_library, qu'il trouve seul ; `hub` (son dossier) reçoit donc en HUB_REPO une copie de `libraries`, sans .env."""
+    if not hub:
+        return {"TMDB_KEY": ""}
+    if "repo" not in _KEYLESS:
+        repo = Path(tempfile.mkdtemp(prefix="sans-env-")) / "media_library"
+        shutil.copytree(Path(os.environ.get("HUB_REPO") or Path(hub).resolve().parent / "media_library") / "libraries", repo / "libraries", ignore=shutil.ignore_patterns("__pycache__"))
+        atexit.register(remove_tree, repo.parent)
+        _KEYLESS["repo"] = str(repo)
+    return {"TMDB_KEY": "", "HUB_REPO": _KEYLESS["repo"]}
 
 
 def free_port():
@@ -58,7 +73,7 @@ class Server:
     def __init__(self, label, command, cwd, root, env):
         self.label, self.port, self.root = label, free_port(), root
         errors = open(Path(os.environ["PARITY_LOG"]) / f"{label}.log", "ab") if os.environ.get("PARITY_LOG") else subprocess.DEVNULL       # PARITY_LOG=<dossier> : la sortie d'erreur de chaque serveur y est gardée
-        self.process = subprocess.Popen(command, cwd=cwd, stdout=errors, stderr=errors, env={**os.environ, "HUB_PORT": str(self.port), "HUB_INBOX_KEEP_FREE": "0", "TMDB_KEY": "", "PYTHONIOENCODING": "utf-8", **env},
+        self.process = subprocess.Popen(command, cwd=cwd, stdout=errors, stderr=errors, env={**os.environ, "HUB_PORT": str(self.port), "HUB_INBOX_KEEP_FREE": "0", **keyless(cwd), "PYTHONIOENCODING": "utf-8", **env},
                                         **({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}))
         for _ in range(300):
             try:
