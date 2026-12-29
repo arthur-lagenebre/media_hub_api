@@ -1,6 +1,8 @@
 """Le vrai TMDB : les deux hubs, chacun sur sa copie de la médiathèque factice, appellent eux-mêmes api.themoviedb.org et image.tmdb.org avec la clé du .env de media_library. APPELLE INTERNET : à ne lancer qu'avec l'accord du propriétaire.
 
-    python parity/tmdb_reel.py --hub ../media_hub --api "src/bin/Release/net10.0/media-hub-api.exe"
+    python parity/tmdb_reel.py --hub ../media_hub --api "src/bin/Release/net10.0/media-hub-api.exe" [--image media_hub_api:local]
+
+--image lance le C# dans cette image Docker, sous le compte 1000:1000 et sans capacité, comme sur le NAS (le conteneur de musicbrainz_reel.py). Les identifiants de personnes ne sont alors pas posés sur Inception, ni d'un côté ni de l'autre : la base du conteneur est dans un volume.
 
 Comparés, comme dans enrich.py : réponses des séries, des sagas, des personnes et de la recherche des demandes, journaux des tâches, tables items et kv (heures masquées), affiches et photos sous HUB_DATA/tmdb.
 Le C# passe avant le hub Python à chaque étape. La clé n'est jamais affichée : toute la sortie passe par un filtre qui la remplace par <clé>.
@@ -14,6 +16,7 @@ import jobs
 from cleanup import remove_tree
 from enrich import disk, kv, plant
 from jobs import ADMIN, Server, masked
+from musicbrainz_reel import Container
 
 DARK, INCEPTION, INTERSTELLAR, NOLAN = 70523, 27205, 157336, 525
 
@@ -74,6 +77,7 @@ def main():
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--hub", required=True)
     args.add_argument("--api", required=True)
+    args.add_argument("--image", help="l'image Docker où lancer le C#")
     args = args.parse_args()
     hub, key = Path(args.hub).resolve(), tmdb_key(args.hub)
     sys.stdout.reconfigure(errors="backslashreplace")
@@ -90,7 +94,7 @@ def main():
     def check(name, left, right):
         nonlocal count
         count += 1
-        left, right = masked(left, root / "py"), masked(right, root / "cs")
+        left, right = masked(left, srv["py"]), masked(right, srv["cs"])
         if left != right:
             gaps.append(name)
             print(f"DIFFÉRENT  {name}\n  Python {json.dumps(left, ensure_ascii=False, default=repr)[:2500]}\n  C#     {json.dumps(right, ensure_ascii=False, default=repr)[:2500]}", flush=True)
@@ -100,12 +104,18 @@ def main():
         for side in ("py", "cs"):
             shutil.copytree(root / "srv", root / side / "srv", copy_function=shutil.copy2)
         for side in ("cs", "py"):
+            if side == "cs" and args.image:
+                servers[side] = Container(args.image, root / "cs" / "srv", root, key)
+                continue
             servers[side] = start(side)
-            servers[side].idle()
-            servers[side].stop()
-            plant(root / side / "data")
-            servers[side] = start(side)
+            if not args.image:
+                servers[side].idle()
+                servers[side].stop()
+                plant(root / side / "data")
+                servers[side] = start(side)
         py, cs = servers["py"], servers["cs"]
+        srv = {"py": root / "py" / "srv", "cs": Path("/srv")} if args.image else {"py": root / "py", "cs": root / "cs"}
+        data = lambda side: (Path(cs.database()).parent if args.image else root / "cs" / "data") if side == "cs" else root / "py" / "data"
         for side in (cs, py):
             side.idle()
             status, made = side.send("POST", "/api/users", {"name": "lecteur", "password": "mot de passe lecteur"})
@@ -134,11 +144,12 @@ def main():
             if token == "wait":
                 check(f"{name} : journaux des tâches", *(side.send("GET", "/api/jobs?log=1") for side in (py, cs)))
         print("réponses du hub Python : " + ", ".join(f"{n} en {status}" for status, n in sorted(statuses.items())))
-        left, right = kv(root / "py" / "data"), kv(root / "cs" / "data")
+        kept = {side: data(side) for side in ("py", "cs")}
+        left, right = kv(kept["py"]), kv(kept["cs"])
         for table in left:
             check(f"table {table}", left[table], right[table])
-        check("fichiers sous HUB_DATA", disk(root / "py" / "data"), disk(root / "cs" / "data"))
-        print(f"fichiers sous HUB_DATA : {len(disk(root / 'py' / 'data'))} (Python), {len(disk(root / 'cs' / 'data'))} (C#)")
+        check("fichiers sous HUB_DATA", disk(kept["py"]), disk(kept["cs"]))
+        print(f"fichiers sous HUB_DATA : {len(disk(kept['py']))} (Python), {len(disk(kept['cs']))} (C#)")
     finally:
         for side in servers.values():
             side.stop()

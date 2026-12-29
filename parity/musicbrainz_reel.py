@@ -77,20 +77,20 @@ class Relay:
             return self.kept[path]
 
 
-def docker(*args):
-    return subprocess.run(["docker", *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+def docker(*args, env=None):
+    return subprocess.run(["docker", *args], check=True, capture_output=True, text=True, encoding="utf-8", env=env).stdout.strip()
 
 
 class Container(Server):
-    """Le C# dans son image : /data dans un volume à part, la médiathèque en lecture seule."""
+    """Le C# dans son image : /data dans un volume à part, la médiathèque en lecture seule. `key` : la clé TMDB, passée par l'environnement de docker, jamais sur sa ligne de commande."""
 
-    def __init__(self, image, srv, root):
+    def __init__(self, image, srv, root, key=""):
         self.label, self.port, self.root, self.dir, self.name = "cs", free_port(), root, Path("/"), f"musicbrainz-essai-{os.getpid()}"
         docker("volume", "create", self.name)
         try:
             docker("run", "--rm", "--user", "0", "-v", f"{self.name}:/data", "--entrypoint", "chown", image, "1000:1000", "/data")
             docker("run", "-d", "--name", self.name, "--user", "1000:1000", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "-p", f"127.0.0.1:{self.port}:8080", "-e", f"HUB_PASSWORD={ADMIN}",
-                   "-e", "HUB_INBOX_KEEP_FREE=0", "-e", "TMDB_KEY=", "-v", f"{self.name}:/data", "-v", f"{srv}:/srv:ro", image)
+                   "-e", "HUB_INBOX_KEEP_FREE=0", "-e", "TMDB_KEY", "-v", f"{self.name}:/data", "-v", f"{srv}:/srv:ro", image, env={**os.environ, "TMDB_KEY": key})
             for _ in range(150):
                 try:
                     self.token = self.send("POST", "/api/token", {"user": "admin", "password": ADMIN}, token=None)[1]["token"]
