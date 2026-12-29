@@ -125,6 +125,19 @@ Le même jour, avec `--direct` : sans relais, chaque hub appelle lui-même Music
 
 Puis avec `--direct --image media_hub_api:local` : le C# tourne dans son image Linux, sous le compte 1000:1000 et sans capacité, face au hub Python sous Windows. 11 comparaisons, 0 écart : l'image reconnaît les certificats HTTPS des trois sites.
 
+### Le vrai TMDB
+
+Le 29/12/2026, sous Windows, avec Python 3.14.7, `parity/tmdb_reel.py`, écrit ce jour-là et lancé avec l'accord du propriétaire. Les deux hubs appellent eux-mêmes api.themoviedb.org et image.tmdb.org, avec la clé du `.env` de media_library. Ils partent de la médiathèque factice, où des identifiants TMDB de personnes sont posés sur Inception comme dans `enrich.py`. Deux passages de suite donnent 33 comparaisons et 0 écart :
+
+- **les séries** : l'enrichissement, la fiche de Dark, trois recherches (accents, aucun résultat), le choix d'une fiche par son adresse puis son retrait ;
+- **les sagas** : l'enrichissement d'une saga de deux films, la bibliothèque de films et la fiche d'Inception ;
+- **les personnes** : Christopher Nolan, puis les films manquants de toutes les personnes ;
+- **les demandes** : cinq recherches (film, série, les deux, japonais, aucun résultat), une demande de film et une de série, la liste ;
+- **les images** : une affiche et une photo ;
+- **les données** : les tables `items` et `kv`, et les 95 fichiers gardés sous `HUB_DATA`, identiques à l'octet.
+
+Avant ces deux passages, deux écarts sont venus du banc, qui a été corrigé. L'identifiant du compte « lecteur » est tiré au hasard par chaque hub : il est maintenant masqué. Une demande lance la tâche « Affiches des demandes », et la liste a été lue avant la fin de cette tâche : chaque étape attend maintenant la fin des tâches.
+
 ### Mot de passe au clavier
 
 Le 25/12/2026, `user add` et `user passwd` des deux hubs, sans tube : un programme envoie les touches, relève ce que le terminal affiche, puis vérifie le mot de passe enregistré avec `accounts.verify_password` du hub Python. Les deux essais sont dans `parity` : `clavier_windows.py` et `clavier_linux.py`.
@@ -187,7 +200,7 @@ L'essai de la télé a trouvé un bogue de l'interface web, corrigé dans la cop
 
 Restent à regarder : une vraie télé (navigateur Tizen, webOS ou Android TV, ses décodeurs, sa télécommande et son clavier à l'écran, le son multicanal, le Chromecast) ; dans VLC, l'affichage dans une fenêtre (sous-titres à l'écran), un saut fait à la main, VLC 4 et VLC sur téléphone ou télé ; le vrai Safari sur Mac, iPhone ou iPad (sélecteur de fichiers d'iOS, mise en veille pendant un envoi), le dépôt à la souris ou d'un dossier et la lecture dans WebKit, dont la version Windows n'a pas les décodeurs d'Apple ; un vrai téléphone (sélecteur de fichiers d'Android et d'iOS, mise en veille qui coupe le réseau, réseau mobile qui décroche) ; dans Firefox, l'envoi d'un dossier et le glisser-déposer, que WebDriver BiDi ne sait pas simuler.
 
-Aucun banc n'appelle le vrai TMDB ni le vrai MusicBrainz, sauf `musicbrainz_reel.py`, à lancer exprès. Le hub Python est lancé par `parity/fakeweb.py`, qui détourne ses appels vers un faux service local. Le C# y est envoyé par `HUB_WEB_FAKE`, une variable des bancs qui ne vaut que sur la boucle locale. Dans `enrich.py`, `demandes.py` et `restes.py`, un proxy fermé bloque toute autre sortie ; les autres bancs du tableau vident `TMDB_KEY`, sans proxy.
+Aucun banc n'appelle le vrai TMDB ni le vrai MusicBrainz, sauf `musicbrainz_reel.py` et `tmdb_reel.py`, à lancer exprès. Le hub Python est lancé par `parity/fakeweb.py`, qui détourne ses appels vers un faux service local. Le C# y est envoyé par `HUB_WEB_FAKE`, une variable des bancs qui ne vaut que sur la boucle locale. Dans `enrich.py`, `demandes.py` et `restes.py`, un proxy fermé bloque toute autre sortie ; les autres bancs du tableau vident `TMDB_KEY`, sans proxy.
 
 ## Lots 1 à 4
 

@@ -42,5 +42,5 @@ Le contrôle d'un lot en cours. Les règles et les commandes de base sont dans `
 
 ## Garde-fous
 
-- Jamais sur la vraie médiathèque ni le vrai `hub.db`, et jamais `musicbrainz_reel.py` ici.
+- Jamais sur la vraie médiathèque ni le vrai `hub.db`, et jamais `musicbrainz_reel.py` ni `tmdb_reel.py` ici.
 - Ne modifie ni test, ni banc, ni code pour faire passer le contrôle : rapporte.

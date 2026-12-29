@@ -55,7 +55,7 @@ Le README dit quel banc couvre quel domaine. Lancer `pages.py` et `boite.py` san
 ## Règles de travail
 
 - Un écart dans un banc se corrige dans le C#, pas dans le banc, sauf preuve que le banc se trompe.
-- Jamais d'essai sur la vraie médiathèque ni le vrai `hub.db` : utiliser la médiathèque factice (README, « Essai local »). Pas d'appel au vrai TMDB ou MusicBrainz sans accord (`musicbrainz_reel.py` le fait).
+- Jamais d'essai sur la vraie médiathèque ni le vrai `hub.db` : utiliser la médiathèque factice (README, « Essai local »). Pas d'appel au vrai TMDB ou MusicBrainz sans accord (`musicbrainz_reel.py` et `tmdb_reel.py` le font).
 - Pas de nouvelle dépendance NuGet sans accord.
 - Un test sauté n'est pas un test réussi : le dire.
 
