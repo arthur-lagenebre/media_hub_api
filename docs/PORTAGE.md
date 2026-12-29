@@ -138,6 +138,8 @@ Le 29/12/2026, sous Windows, avec Python 3.14.7, `parity/tmdb_reel.py`, écrit c
 
 Avant ces deux passages, deux écarts sont venus du banc, qui a été corrigé. L'identifiant du compte « lecteur » est tiré au hasard par chaque hub : il est maintenant masqué. Une demande lance la tâche « Affiches des demandes », et la liste a été lue avant la fin de cette tâche : chaque étape attend maintenant la fin des tâches.
 
+Un troisième passage, le même jour et dans les mêmes conditions, après l'ajout de `--image` au banc (le C# dans son image Docker), mais sans cette option : 33 comparaisons, 0 écart, 95 fichiers identiques, et la clé absente de la sortie. Le mode `--image` n'a pas encore tourné : il n'y a pas de Docker sur ce PC. En mode `--image`, les identifiants de personnes ne sont posés d'aucun côté, car la base du conteneur est dans un volume.
+
 ### Mot de passe au clavier
 
 Le 25/12/2026, `user add` et `user passwd` des deux hubs, sans tube : un programme envoie les touches, relève ce que le terminal affiche, puis vérifie le mot de passe enregistré avec `accounts.verify_password` du hub Python. Les deux essais sont dans `parity` : `clavier_windows.py` et `clavier_linux.py`.
