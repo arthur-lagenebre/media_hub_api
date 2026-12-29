@@ -178,7 +178,7 @@ Pour les envois refusés de la boîte de réception, sous Windows ou Linux : `ch
 
 `deploiement.py` répète le déploiement avec Docker : le compose de media_hub avec l'extrait de `deploy/`, sur une base factice ou, avec `--base`, sur la copie d'un vrai `hub.db` (ou une sauvegarde `.zip`), jamais modifiée. Son en-tête donne les images à construire.
 
-`tmdb_reel.py` fait appeler le vrai TMDB aux deux hubs, avec la clé du `.env` de media_library, qu'il n'affiche jamais. Il compare les séries, les sagas, les personnes, la recherche des demandes, les tables et les affiches. Il se lance à part, avec les mêmes `--hub` et `--api`, et seulement avec l'accord du propriétaire.
+`tmdb_reel.py` fait appeler le vrai TMDB aux deux hubs, avec la clé du `.env` de media_library, qu'il n'affiche jamais. Il compare les séries, les sagas, les personnes, la recherche des demandes, les tables et les affiches. Il se lance à part, avec les mêmes `--hub` et `--api`, et seulement avec l'accord du propriétaire. Avec `--image`, le C# tourne dans son image Docker, comme sur le NAS.
 
 `reprise.py` compare les points de reprise sur image clé (`/api/play/<id>/start`), instant par instant, sur quatre films ; il se lance à part, avec les mêmes `--hub` et `--api`.
 
