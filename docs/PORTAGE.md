@@ -116,6 +116,8 @@ Rejoué le 29/12/2026 sous Windows, avec Python 3.14.7, dans les mêmes conditio
 
 Les 503 vont toujours au C# : le banc interroge les hubs dans l'ordre C#, puis Python, et le relais ne garde pas une réponse 503. Le hub Python ne reçoit donc que des réponses déjà gardées. Ces chiffres ne disent pas lequel des deux hubs résiste le mieux aux vagues.
 
+Le même jour, avec `--direct` : 11 comparaisons, 0 écart. Chaque hub a appelé lui-même MusicBrainz, Wikidata et Wikipédia en HTTPS, avec son vrai `User-Agent`. La recherche « Sigur Rós » a échoué quatre fois pour le C# avant de réussir, et aucune fois pour le hub Python. Sur une seule recherche, cela ne dit pas lequel des deux hubs résiste le mieux.
+
 Le même jour, avec `--direct` : sans relais, chaque hub appelle lui-même MusicBrainz, Wikidata et Wikipédia en HTTPS, avec son vrai `User-Agent`. 11 comparaisons, 0 écart au dernier passage : quatre fiches avec leur résumé Wikipédia en français, pages, trois recherches, création d'une demande d'artiste, journal. Les écarts des deux passages précédents venaient de MusicBrainz :
 
 - Il répond 503 par vagues de quelques secondes (`Retry-After: 1`, `X-RateLimit-Zone: global` : sa charge, pas le client). Une vague peut durer plus que les quatre essais d'un hub, environ 3,4 s : la recherche rend alors 502, et il suffit de la refaire. Sur 16 recherches à des moments tirés au hasard : 3 échecs pour le C#, 2 pour le hub Python.
