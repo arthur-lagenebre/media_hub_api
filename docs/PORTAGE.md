@@ -90,6 +90,15 @@ Rejoué le 27/12/2026 sur l'image reconstruite après le retrait de l'interface 
 
 Rejoué le 27/12/2026 à 14 h 20, sans changer le banc, sur l'image reconstruite avec la reconnaissance des `.webm`, donc sans page de connexion ni cookie : 31 contrôles sur 31 au premier passage, 70 adresses lues par trois comptes sans écart. La connexion par la boucle locale passe par `POST /api/token` et ne pose aucun cookie.
 
+### Copies de vraies sauvegardes
+
+Le 30/12/2026, sous Windows, sans Docker, `parity/base_reelle.py`, écrit ce jour-là, sur deux sauvegardes `.zip` du vrai hub, copiées dans un dossier temporaire et effacées ensuite. Chaque hub restaure la copie avec sa commande `restore` ; les deux serveurs tournent sur des bibliothèques vides, que le scan laisse en place (« volume démonté »), derrière des proxys fermés ; chaque compte lit les mêmes adresses chez les deux. 9 contrôles sur 9 chaque fois :
+
+- sauvegarde du 30/12/2026, hub 0.59.1 : schéma 13, 8 comptes, 3 710 fiches, 5 232 progressions ; même base restaurée des deux côtés ; 1 395 adresses (1 386 en 200) sans écart ; mêmes tables, colonnes et lignes, `integrity_check` sans faute, rien de perdu ;
+- sauvegarde du 16/11/2026, hub 0.26.0 : schéma 9, 6 comptes, 3 131 fiches, 4 384 progressions ; migrée au schéma 13 des deux côtés ; 1 047 adresses (1 041 en 200) sans écart ; mêmes tables, colonnes et lignes, rien de perdu.
+
+Ni l'image, ni le compose, ni le retour au hub Python, ni les écritures, ni le scan d'une vraie médiathèque : `deploiement.py --base` reste à lancer sur ces copies, avec Docker.
+
 ### Transfert de l'image vers le NAS
 
 Le 25/12/2026, l'image construite ici est chargée dans un second Docker isolé qui joue le NAS (moteur 27.5.1, Compose 2.33.0, aucune image au départ, dossiers `/mnt/tank/…`, Docker Hub coupé). Les commandes sont celles que lance TrueNAS, relevées dans son code public ([`compose_utils.py`](https://github.com/truenas/middleware/blob/stable/goldeye/src/middlewared/middlewared/plugins/apps/compose_utils.py), branche `stable/goldeye`). tailscale est remplacé par un conteneur qui attend, et le dossier ffmpeg reste vide (celui de l'image sert).
@@ -285,6 +294,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - Depuis le retrait de l'interface (26/12/2026), les neuf bancs et l'essai de l'image lancée comme le service du compose sont rejoués sous Linux (voir « Sous Linux et en conteneur »), ainsi que `deploiement.py` (voir « Répétition du déploiement »). Les trois sont passés sur l'image du 27/12/2026 à 14 h, ainsi qu'un essai de lecture et `restes.py`. L'image complète est reconstruite et essayée le 26/12/2026 sur des volumes jetables : ni `.env`, ni base, ni archive, ni code source dedans ; refus sans base et sur une base sans compte, démarrage avec `HUB_PASSWORD` ou un compte existant ; connexion, scan, plan de lecture, image réduite, vidéo recopiée avec son converti et vidéo ré-encodée. Reconstruite le même jour avec la correction de l'AC-3 et de l'E-AC-3 recopiés : flux complets depuis le début et après un saut (`start`).
 - La correction de la clé de tri du 29/12/2026 n'est essayée ni en image ni par `deploiement.py` : à rejouer sur la prochaine image.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
-- Le déploiement : `deploy/docker-compose.extrait.yml` n'est lancé ni sur le vrai NAS (interface de TrueNAS, ACL des datasets, copie par le réseau), ni derrière le vrai tailscale, ni sur une copie du vrai `hub.db`, ni sur la vraie médiathèque. L'image n'est construite que pour amd64.
+- Le déploiement : `deploy/docker-compose.extrait.yml` n'est lancé ni sur le vrai NAS (interface de TrueNAS, ACL des datasets, copie par le réseau), ni derrière le vrai tailscale, ni sur une copie du vrai `hub.db` (seul `base_reelle.py`, sans Docker, l'a fait le 30/12/2026 : voir « Copies de vraies sauvegardes »), ni sur la vraie médiathèque. L'image n'est construite que pour amd64.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Le vrai TMDB (jamais appelé). MusicBrainz, Wikidata et Wikipédia sont appelés depuis Windows et depuis l'image Linux, pas depuis le NAS.

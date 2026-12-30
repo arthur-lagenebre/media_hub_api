@@ -83,7 +83,7 @@ class Server:
                 time.sleep(0.2)
         else:
             raise SystemExit(f"{label} n'écoute pas")
-        self.token = self.send("POST", "/api/token", {"user": "admin", "password": ADMIN}, token=None)[1]["token"]
+        self.token = (self.send("POST", "/api/token", {"user": "admin", "password": ADMIN}, token=None)[1] or {}).get("token")         # None sur une vraie base, dont le mot de passe n'est pas celui du banc
 
     def send(self, method, path, body=None, token="admin", raw=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=120)
