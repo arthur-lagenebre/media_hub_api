@@ -1,0 +1,34 @@
+# L'API à côté de media_hub, sans rien lui changer : une application TrueNAS de plus (Applications > Discover Apps > Custom App > « Install via YAML »), avec sa propre copie de la base. Marche à suivre : README.md, « Essayer à côté de media_hub ».
+# Pas ouverte à l'extérieur : aucun lien avec le conteneur tailscale (ni Serve ni Funnel), seul le port 8081 est publié sur le réseau local. Ne pas l'ajouter à serve.json ni le rediriger depuis la box.
+# Les variables ${...} sont celles du .env de media_hub, plus HUB_API_TAG ; dans l'éditeur YAML de TrueNAS, les remplacer par leurs valeurs.
+name: media-hub-api
+
+services:
+  media_hub_api:
+    image: "media_hub_api:${HUB_API_TAG:?l'étiquette de l'image chargée, par exemple 0.59.2-519d164}"
+    pull_policy: never             # cette image n'est publiée nulle part : ne pas utiliser « Pull images »
+    container_name: media-hub-api
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "8081:8080"
+    # Pas de HUB_PASSWORD, exprès : les comptes viennent de la base restaurée, et sans elle le conteneur refuse de démarrer. Pas de HUB_DISCORD_* non plus : le bot reste à media_hub.
+    environment:
+      HUB_SRV: /srv
+      HUB_DATA: /data
+      HUB_FFMPEG: /opt/ffmpeg
+      HUB_BIND: 0.0.0.0
+      HUB_PORT: "8080"
+      HUB_AUTOSCAN_HOURS: "6"
+      TMDB_KEY: ${TMDB_KEY:-}
+    volumes:
+      - ${APPS}/media_hub_api-data:/data     # jamais media_hub-data : deux serveurs ne partagent pas une base
+      - ${APPS}/ffmpeg:/opt/ffmpeg:ro
+      - ${MEDIA}/Films:/srv/Films:ro
+      - ${MEDIA}/Series:/srv/Series:ro
+      - ${MEDIA}/Musique:/srv/Musique:ro
+      - ${MEDIA}/Livres:/srv/Livres:ro
