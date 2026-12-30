@@ -101,7 +101,17 @@ Sans `HUB_PASSWORD`, le conteneur refuse de démarrer tant que `/data` n'a pas d
 
 **Remplacer media_hub par cette image retire l'interface web** : l'adresse du serveur ne montre plus qu'une erreur 401, au navigateur comme à la télé, et celle de media_hub ne peut pas être remise devant ce serveur, qui n'a plus ni `/login` ni cookie. Seuls les clients de l'API continuent de marcher.
 
-L'image n'est publiée nulle part : elle se construit ici et se charge à la main sur le NAS. Une étiquette par version, comme pour media_hub, permet de revenir en arrière.
+L'image n'est publiée sur aucun registre : elle se charge à la main sur le NAS. Une étiquette par image permet de revenir en arrière.
+
+Sans Docker sur le poste, le workflow « Image » de GitHub Actions la construit, l'essaie et la donne en `.tar` avec sa somme, sous l'étiquette `<version>-<commit>`. Le fichier n'est gardé qu'un jour :
+
+```bash
+gh workflow run image.yml --ref main
+gh run watch                                      # choisir l'exécution « Image »
+gh run download <numéro de l'exécution> -D ..     # à côté du dépôt, pas dedans
+```
+
+Avec Docker :
 
 ```bash
 # ici (Git Bash), après la construction ; environ 270 Mo
@@ -118,6 +128,22 @@ Dans le YAML de l'application, remplacer le bloc du service `media_hub` par celu
 - Mettre à jour : charger la nouvelle image sous une nouvelle étiquette, changer l'étiquette dans le YAML, enregistrer. Revenir en arrière : remettre l'ancienne.
 - Ne pas utiliser « Pull images » : TrueNAS cherche alors l'image sur Docker Hub malgré `pull_policy: never`, et échoue. L'application en place continue de tourner.
 - Supprimer l'application en cochant la suppression des images efface aussi celle-ci : garder le `.tar`. Les données de `media_hub-data` restent.
+
+### Essayer à côté de media_hub
+
+`deploy/docker-compose.a-cote.yml` lance l'API dans une application TrueNAS à part : media_hub et son interface ne changent pas. Elle répond sur le port 8081 du réseau local seulement, sans tailscale, et travaille sur une copie de la base : ce qui est écrit d'un côté (progression, avis, comptes) n'arrive jamais de l'autre.
+
+Une fois l'image chargée, dans le shell du NAS (`APPS` : le dossier qui contient `media_hub-data` ; `1000:1000` : le compte du conteneur) :
+
+```bash
+APPS=/mnt/tank/apps/media; IMAGE=media_hub_api:<étiquette>
+sudo docker exec media-hub python -m hub backup /data/pour-api.zip
+sudo mkdir "$APPS/media_hub_api-data" && sudo chown 1000:1000 "$APPS/media_hub_api-data"
+sudo docker run --rm --user 1000:1000 -v "$APPS/media_hub_api-data:/data" -v "$APPS/media_hub-data/pour-api.zip:/pour-api.zip:ro" "$IMAGE" dotnet /app/media-hub-api.dll restore /pour-api.zip
+sudo rm "$APPS/media_hub-data/pour-api.zip"       # elle contient les comptes
+```
+
+Créer ensuite l'application avec ce YAML, puis vérifier avec un compte de media_hub : `POST http://<nas>:8081/api/token` rend deux jetons. Pour tout retirer : supprimer l'application, puis le dossier `media_hub_api-data`.
 
 ### Essai local
 

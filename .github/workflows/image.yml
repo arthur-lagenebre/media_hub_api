@@ -1,0 +1,92 @@
+name: Image
+
+# Construit l'image du NAS, l'essaie avec deploy/docker-compose.a-cote.yml, puis la donne en .tar à télécharger (README, « Porter l'image sur le NAS »). Rien n'est publié sur un registre.
+# Sur une pull request qui touche à l'image : construction et essai seulement, sans .tar.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - deploy/Dockerfile
+      - deploy/docker-compose.a-cote.yml
+      - .dockerignore
+      - .github/workflows/image.yml
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Construire et essayer l'image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: media_hub_api
+          persist-credentials: false
+      # Dépôt privé, nécessaire pour compiler : la clé de déploiement ne donne que sa lecture.
+      - uses: actions/checkout@v7
+        with:
+          repository: arthur-lagenebre/media_workshop
+          path: media_workshop
+          ssh-key: ${{ secrets.MEDIA_WORKSHOP_KEY }}
+          persist-credentials: false
+
+      # Le commit dans l'étiquette : HubInfo.Version suit media_hub et ne change pas à chaque image.
+      - name: Étiquette
+        run: |
+          version=$(sed -n 's/.*const string Version = "\([0-9.]*\)".*/\1/p' media_hub_api/src/HubInfo.cs)
+          [ -n "$version" ] || { echo "::error::HubInfo.Version introuvable"; exit 1; }
+          echo "HUB_API_TAG=$version-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Construire
+        run: docker buildx build -f media_hub_api/deploy/Dockerfile --build-context media_workshop=media_workshop -t "media_hub_api:$HUB_API_TAG" --load media_hub_api
+
+      # La marche à suivre du README, sur des bibliothèques vides : une sauvegarde, restaurée dans un dossier neuf, puis le compose.
+      - name: Essayer
+        env:
+          PASSWORD: mot de passe essai
+        run: |
+          image="media_hub_api:$HUB_API_TAG"
+          export APPS="$RUNNER_TEMP/apps" MEDIA="$RUNNER_TEMP/medias" PUID="$(id -u)" PGID="$(id -g)"
+          mkdir -p "$APPS"/{source,media_hub_api-data,ffmpeg} "$MEDIA"/{Films,Series,Musique,Livres}
+          compose=(docker compose -f media_hub_api/deploy/docker-compose.a-cote.yml)
+
+          answers() {   # answers <port> : la connexion par jeton marche
+            for _ in $(seq 30); do
+              if curl -fsS -o /dev/null "http://127.0.0.1:$1/api/token" -d "{\"user\":\"admin\",\"password\":\"$PASSWORD\"}"; then return 0; fi
+              sleep 1
+            done
+            return 1
+          }
+
+          refusal=$(timeout 60 docker run --rm "$image" 2>&1 || true)
+          [[ "$refusal" == *"définis HUB_PASSWORD"* ]] || { echo "::error::pas de refus sans mot de passe ni compte : $refusal"; exit 1; }
+
+          docker run -d --name source --user "$PUID:$PGID" -e HUB_PASSWORD="$PASSWORD" -v "$APPS/source:/data" -p 127.0.0.1:8082:8080 "$image"
+          answers 8082 || { docker logs source; exit 1; }
+          docker exec source dotnet /app/media-hub-api.dll backup /data/pour-api.zip
+          docker rm -f source
+
+          docker run --rm --user "$PUID:$PGID" -v "$APPS/media_hub_api-data:/data" -v "$APPS/source/pour-api.zip:/pour-api.zip:ro" "$image" dotnet /app/media-hub-api.dll restore /pour-api.zip
+          "${compose[@]}" up -d
+          answers 8081 || { "${compose[@]}" logs; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/state)" = 401 ] || { echo "::error::/api/state répond sans session"; exit 1; }
+          docker exec media-hub-api ffmpeg -version | head -n 1
+          "${compose[@]}" down
+
+      - name: Enregistrer
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          file="media_hub_api-$HUB_API_TAG.tar"
+          docker save "media_hub_api:$HUB_API_TAG" -o "$file"
+          sha256sum "$file" | tee "$file.sha256"
+          { echo "Image \`media_hub_api:$HUB_API_TAG\`"; echo '```'; cat "$file.sha256"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # Un jour seulement : un .tar pèse environ 270 Mo et la place des artefacts d'un dépôt privé est comptée.
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: media_hub_api-${{ env.HUB_API_TAG }}
+          path: media_hub_api-*.tar*
+          retention-days: 1
+          if-no-files-found: error
