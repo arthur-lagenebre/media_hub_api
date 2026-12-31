@@ -130,6 +130,13 @@ Le même jour, livres, musique et sous-titres, par un script lancé depuis un PC
 - Sous-titres : 11 pistes de texte et 1 PGS extraites, puis 304 au second appel. L'extraction la plus longue a pris 7,7 s, pour une vidéo de 3,1 Go. Un épisode regardé dans VLC avec le WebVTT de l'API : textes, accents et calage bons.
 - Laissés de côté : 8 pistes de texte et 1 PGS dans des vidéos de plus de 4 Go, et des sous-titres en image d'un autre format, que l'API ne prend pas en charge. Aucun fichier de sous-titres posé à côté d'une vidéo dans les titres essayés. Le PGS est extrait, mais son affichage n'est pas regardé.
 
+Le même soir, le rescan périodique (`HUB_AUTOSCAN_HOURS: "6"`), après l'ajout d'un album FLAC, d'un titre MP3 et d'un `.epub` :
+
+- il part seul 6 h après le démarrage du conteneur (à une seconde près) et dure 4 s ;
+- il ne lit que les 17 nouveaux fichiers et reprend les 31 006 autres ;
+- les trois fiches sont identiques dans media_hub, comparées à l'œil par le propriétaire ;
+- les 15 pistes FLAC et la piste MP3, reçues par l'API, se décodent en entier, sans erreur et à la bonne durée ; les 17 chapitres et les 3 ressources de l'`.epub` se lisent, avec son sommaire. Une piste FLAC écoutée dans VLC : bonne.
+
 ### Le vrai MusicBrainz
 
 Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la médiathèque factice, plus Daft Punk, Björk, Radiohead, « Various Artists » et un identifiant qui n'existe pas. Les deux hubs passent par un relais local qui ne laisse sortir que MusicBrainz, une requête toutes les 1,5 s, avec un `User-Agent` neutre (celui du hub nomme le dépôt de son auteur). 38 comparaisons, 0 écart : fiches gardées dans la base, pages d'artistes, huit recherches (accents, `/`, apostrophe, guillemets, japonais, aucun résultat), choix d'une fiche, demandes, journal.
@@ -313,6 +320,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres d'une vidéo de plus de 4 Go (une piste de texte fait lire tout le fichier, et ffmpeg est arrêté après 120 s), les fichiers de sous-titres posés à côté d'une vidéo, l'affichage d'un PGS, plus d'un `.epub`, la musique autre que MP3, les images autres que les pochettes, la boîte de réception, le bot Discord, le rescan périodique, la relecture des fichiers par un scan, un redémarrage du NAS et une mise à jour de l'image.
+- Sur le NAS : les sous-titres d'une vidéo de plus de 4 Go (une piste de texte fait lire tout le fichier, et ffmpeg est arrêté après 120 s), les fichiers de sous-titres posés à côté d'une vidéo, l'affichage d'un PGS, plus de deux `.epub`, la musique autre que MP3 et FLAC, les images autres que les pochettes, la boîte de réception, le bot Discord, le scan d'une nouvelle vidéo et son analyse, celui d'un fichier modifié, renommé ou supprimé, un redémarrage du NAS et une mise à jour de l'image.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS. Le vrai TMDB n'est appelé que depuis Windows (voir « Le vrai TMDB »), MusicBrainz, Wikidata et Wikipédia depuis Windows et depuis l'image Linux.
