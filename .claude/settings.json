@@ -27,9 +27,9 @@
   },
   "permissions": {
     "allow": [
-      "Read(//c/Projets/media_hub/**)",
-      "Read(//c/Projets/media_library/**)",
-      "Read(//c/Projets/media_workshop/**)",
+      "Read(//d/Projets/media_hub/**)",
+      "Read(//d/Projets/media_library/**)",
+      "Read(//d/Projets/media_workshop/**)",
       "Bash(dotnet build src *)",
       "Bash(dotnet test)",
       "Bash(dotnet test --filter-class *)",
@@ -68,9 +68,9 @@
       "PowerShell(dotnet package add *)"
     ],
     "deny": [
-      "Edit(//c/Projets/media_hub/**)",
-      "Edit(//c/Projets/media_library/**)",
-      "Edit(//c/Projets/media_workshop/**)",
+      "Edit(//d/Projets/media_hub/**)",
+      "Edit(//d/Projets/media_library/**)",
+      "Edit(//d/Projets/media_workshop/**)",
       "Edit(/src/Data/Schema.cs)"
     ]
   }
