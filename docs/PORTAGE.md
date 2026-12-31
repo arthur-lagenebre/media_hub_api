@@ -135,7 +135,7 @@ Le même soir, le rescan périodique (`HUB_AUTOSCAN_HOURS: "6"`), après l'ajout
 - il part seul 6 h après le démarrage du conteneur (à une seconde près) et dure 4 s ;
 - il ne lit que les 17 nouveaux fichiers et reprend les 31 006 autres ;
 - les trois fiches sont identiques dans media_hub, comparées à l'œil par le propriétaire ;
-- les 15 pistes FLAC et la piste MP3, reçues par l'API, se décodent en entier, sans erreur et à la bonne durée ; les 17 chapitres et les 3 ressources de l'`.epub` se lisent, avec son sommaire.
+- les 15 pistes FLAC et la piste MP3, reçues par l'API, se décodent en entier, sans erreur et à la bonne durée ; les 17 chapitres et les 3 ressources de l'`.epub` se lisent, avec son sommaire. Une piste FLAC écoutée dans VLC : bonne.
 
 ### Le vrai MusicBrainz
 
