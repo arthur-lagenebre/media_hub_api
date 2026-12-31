@@ -112,6 +112,17 @@ Le 25/12/2026, l'image construite ici est chargée dans un second Docker isolé 
 
 Trouvé en route : superposer le compose et l'extrait par deux `-f` marche avec Compose 5.8 mais pas avec 2.33 (« security_opt array items[0,1] must be unique »), d'où la consigne de remplacer le bloc du service. Et si `media_hub-data` appartient à root, le conteneur redémarre en boucle avec une trace .NET dans le journal : faire le `chown` décrit dans `deploy/README.md` de media_hub.
 
+### Sur le vrai NAS, à côté de media_hub
+
+Le 31/12/2026, l'image `media_hub_api:0.59.2-e0192d3`, construite par le workflow « Image », tourne sur le NAS (TrueNAS) dans sa propre application, avec le YAML de `deploy/docker-compose.a-cote.yml` où les variables sont remplacées par leurs valeurs. Port 8081 du réseau local, sans tailscale ; media_hub reste en marche. Essai fait à la main par le propriétaire, sans banc ni comparaison réponse par réponse avec le hub Python :
+
+- le `.tar` arrive avec la même somme SHA-256 et `docker load` rend la bonne étiquette ;
+- une sauvegarde du vrai hub, faite serveur allumé, est restaurée par l'image dans un dossier neuf, sous le compte 1000:1000 : schéma 13 ;
+- le serveur démarre sans `HUB_PASSWORD` sur cette base, trouve les quatre bibliothèques, ffmpeg et ffprobe, et répond 401 sans session ;
+- connexion d'un vrai compte par `POST /api/token` depuis un PC du réseau, réglages du compte repris ;
+- scan complet des vraies bibliothèques, montées en lecture seule : 5 s, 31 006 fichiers tous repris de la base (`read` à 0), 567 films, 121 séries, 1 349 fiches de musique et 1 676 livres, comme avant le scan. Aucun fichier n'a donc été relu : la lecture des étiquettes n'est pas essayée ici ;
+- un film lu dans VLC par l'adresse de `POST /api/play/<id>/vlc`, puis les 20 premières secondes de flux du même film converti en 480p : image et son bons.
+
 ### Le vrai MusicBrainz
 
 Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la médiathèque factice, plus Daft Punk, Björk, Radiohead, « Various Artists » et un identifiant qui n'existe pas. Les deux hubs passent par un relais local qui ne laisse sortir que MusicBrainz, une requête toutes les 1,5 s, avec un `User-Agent` neutre (celui du hub nomme le dépôt de son auteur). 38 comparaisons, 0 écart : fiches gardées dans la base, pages d'artistes, huit recherches (accents, `/`, apostrophe, guillemets, japonais, aucun résultat), choix d'une fiche, demandes, journal.
@@ -292,8 +303,9 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 ## Non vérifié
 
 - Depuis le retrait de l'interface (26/12/2026), les neuf bancs et l'essai de l'image lancée comme le service du compose sont rejoués sous Linux (voir « Sous Linux et en conteneur »), ainsi que `deploiement.py` (voir « Répétition du déploiement »). Les trois sont passés sur l'image du 27/12/2026 à 14 h, ainsi qu'un essai de lecture et `restes.py`. L'image complète est reconstruite et essayée le 26/12/2026 sur des volumes jetables : ni `.env`, ni base, ni archive, ni code source dedans ; refus sans base et sur une base sans compte, démarrage avec `HUB_PASSWORD` ou un compte existant ; connexion, scan, plan de lecture, image réduite, vidéo recopiée avec son converti et vidéo ré-encodée. Reconstruite le même jour avec la correction de l'AC-3 et de l'E-AC-3 recopiés : flux complets depuis le début et après un saut (`start`).
-- La correction de la clé de tri du 29/12/2026 n'est essayée ni en image ni par `deploiement.py` : à rejouer sur la prochaine image.
+- La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
-- Le déploiement : `deploy/docker-compose.extrait.yml` n'est lancé ni sur le vrai NAS (interface de TrueNAS, ACL des datasets, copie par le réseau), ni derrière le vrai tailscale, ni sur une copie du vrai `hub.db` (seul `base_reelle.py`, sans Docker, l'a fait le 30/12/2026 : voir « Copies de vraies sauvegardes »), ni sur la vraie médiathèque. L'image n'est construite que pour amd64.
+- La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
+- Sur le NAS : les livres, la musique, les sous-titres, les images, la boîte de réception, le bot Discord, le rescan périodique, la relecture des fichiers par un scan, un redémarrage du NAS et une mise à jour de l'image.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
-- Le vrai TMDB (jamais appelé). MusicBrainz, Wikidata et Wikipédia sont appelés depuis Windows et depuis l'image Linux, pas depuis le NAS.
+- Les services extérieurs depuis le NAS. Le vrai TMDB n'est appelé que depuis Windows (voir « Le vrai TMDB »), MusicBrainz, Wikidata et Wikipédia depuis Windows et depuis l'image Linux.
