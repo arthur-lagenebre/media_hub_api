@@ -123,6 +123,13 @@ Le 31/12/2026, l'image `media_hub_api:0.59.2-e0192d3`, construite par le workflo
 - scan complet des vraies bibliothèques, montées en lecture seule : 5 s, 31 006 fichiers tous repris de la base (`read` à 0), 567 films, 121 séries, 1 349 fiches de musique et 1 676 livres, comme avant le scan. Aucun fichier n'a donc été relu : la lecture des étiquettes n'est pas essayée ici ;
 - un film lu dans VLC par l'adresse de `POST /api/play/<id>/vlc`, puis les 20 premières secondes de flux du même film converti en 480p : image et son bons.
 
+Le même jour, livres, musique et sous-titres, par un script lancé depuis un PC du réseau (il n'est pas dans le dépôt) sur des titres répartis dans chaque bibliothèque, un fichier par titre : 796 vérifications, 0 échec.
+
+- Livres : 69 `.cbz` (première page, page du milieu, dernière page, 404 après la fin) et un seul `.epub` (chapitres, ressources, sommaire). Une page de BD regardée : bonne.
+- Musique : 116 pistes, toutes en MP3 : début et fin du fichier par `Range`, pochettes réduites. Une piste entière décodée sur le PC, à la bonne durée, et écoutée : bonne.
+- Sous-titres : 11 pistes de texte et 1 PGS extraites, puis 304 au second appel. L'extraction la plus longue a pris 7,7 s, pour une vidéo de 3,1 Go. Un épisode regardé dans VLC avec le WebVTT de l'API : textes, accents et calage bons.
+- Laissés de côté : 8 pistes de texte et 1 PGS dans des vidéos de plus de 4 Go, et des sous-titres en image d'un autre format, que l'API ne prend pas en charge. Aucun fichier de sous-titres posé à côté d'une vidéo dans les titres essayés. Le PGS est extrait, mais son affichage n'est pas regardé.
+
 ### Le vrai MusicBrainz
 
 Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la médiathèque factice, plus Daft Punk, Björk, Radiohead, « Various Artists » et un identifiant qui n'existe pas. Les deux hubs passent par un relais local qui ne laisse sortir que MusicBrainz, une requête toutes les 1,5 s, avec un `User-Agent` neutre (celui du hub nomme le dépôt de son auteur). 38 comparaisons, 0 écart : fiches gardées dans la base, pages d'artistes, huit recherches (accents, `/`, apostrophe, guillemets, japonais, aucun résultat), choix d'une fiche, demandes, journal.
@@ -306,6 +313,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les livres, la musique, les sous-titres, les images, la boîte de réception, le bot Discord, le rescan périodique, la relecture des fichiers par un scan, un redémarrage du NAS et une mise à jour de l'image.
+- Sur le NAS : les sous-titres d'une vidéo de plus de 4 Go (une piste de texte fait lire tout le fichier, et ffmpeg est arrêté après 120 s), les fichiers de sous-titres posés à côté d'une vidéo, l'affichage d'un PGS, plus d'un `.epub`, la musique autre que MP3, les images autres que les pochettes, la boîte de réception, le bot Discord, le rescan périodique, la relecture des fichiers par un scan, un redémarrage du NAS et une mise à jour de l'image.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS. Le vrai TMDB n'est appelé que depuis Windows (voir « Le vrai TMDB »), MusicBrainz, Wikidata et Wikipédia depuis Windows et depuis l'image Linux.
