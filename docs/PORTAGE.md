@@ -157,6 +157,13 @@ Le même jour, les vrais services appelés depuis le NAS, avec l'accord du propr
 - TMDB : une recherche de titre à demander ; la fiche d'un acteur (`POST /api/enrich/person`), 24 films retenus, sa photo et l'affiche d'un film absent, servies par l'API.
 - MusicBrainz, Wikidata et Wikipédia : un artiste trouvé du premier coup et reconnu dans la bibliothèque, sa fiche et son résumé en français (`POST /api/artist/<bibliothèque>/<id>/musicbrainz`), puis le choix manuel retiré. MusicBrainz n'a refusé aucune demande : les réessais ne sont donc pas éprouvés ici.
 
+Le même jour, les sous-titres restants, par un script qui n'est pas dans le dépôt : 12 vérifications, 0 échec.
+
+- Fichiers posés à côté d'un film le temps de l'essai (`.fr.srt` en Windows-1252, `.en.forced.srt` en UTF-8, `.es.ass`) : trouvés sans scan, langue et accents bons.
+- PGS d'un film de 4,1 Go : 584 images extraites en 6,4 s. Un extrait de 30 s où ffmpeg les dessine, sur le PC, est regardé : netteté, place et calage bons.
+- Texte : 16,7 s pour un film de 10,8 Go, 109,8 s pour un film de 49,0 Go, le plus gros de ceux qui ont du texte. C'est tout près des 120 s après lesquelles ffmpeg est arrêté, comme dans le hub Python : un NAS occupé peut suffire à faire échouer un tel film. Chaque piste relit tout le fichier la première fois, puis vient du cache.
+- L'affiche d'un film et la photo d'un acteur, servies réduites, sont regardées : bonnes.
+
 ### Le vrai MusicBrainz
 
 Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la médiathèque factice, plus Daft Punk, Björk, Radiohead, « Various Artists » et un identifiant qui n'existe pas. Les deux hubs passent par un relais local qui ne laisse sortir que MusicBrainz, une requête toutes les 1,5 s, avec un `User-Agent` neutre (celui du hub nomme le dépôt de son auteur). 38 comparaisons, 0 écart : fiches gardées dans la base, pages d'artistes, huit recherches (accents, `/`, apostrophe, guillemets, japonais, aucun résultat), choix d'une fiche, demandes, journal.
@@ -340,6 +347,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres d'une vidéo de plus de 4 Go (une piste de texte fait lire tout le fichier, et ffmpeg est arrêté après 120 s), les fichiers de sous-titres posés à côté d'une vidéo, l'affichage d'un PGS, plus de deux `.epub`, la musique autre que MP3 et FLAC, l'aspect des affiches et des photos de personnes (reçues, pas regardées), la boîte de réception, le bot Discord, le scan d'un film, d'un épisode ou d'un livre modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
+- Sur le NAS : les sous-titres dans une vraie application, ceux d'un gros film pendant que le NAS est occupé, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un film, d'un épisode ou d'un livre modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS, au-delà d'une recherche, d'une personne et d'un artiste : l'enrichissement d'une bibliothèque entière, les fiches TMDB des séries, les films manquants des sagas.
