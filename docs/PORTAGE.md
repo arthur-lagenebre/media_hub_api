@@ -143,7 +143,14 @@ Le 01/01/2027, redémarrage du NAS depuis l'interface de TrueNAS, puis ajout d'u
 - base et bibliothèques de l'API intactes : connexion d'un vrai compte, mêmes derniers ajouts, mêmes nombres de dossiers ; media_hub répond sur le réseau local et en 4G ;
 - le rescan périodique repart, 6 h après ce démarrage : seul le nouveau film est lu, les 31 023 autres fichiers sont repris, puis « Analyse des vidéos » l'analyse ;
 - ce film (HEVC 10 bits, 1,89 Go) a la même fiche que dans media_hub, comparée à l'œil par le propriétaire ; l'affiche est servie, le fichier se lit par `Range` au début, au milieu et à la fin, et ses quatre pistes de texte sont extraites en 1,3 s au plus. Son image et son son ne sont pas regardés ;
-- les livres ont pris 76,1 s dans ce rescan, contre 1 s la veille, sans qu'aucun soit relu. Cause non vérifiée ; sans doute le cache disque du NAS, vidé par le redémarrage.
+- les livres ont pris 76,1 s dans ce rescan, contre 1 s la veille, sans qu'aucun soit relu. Le même jour, sans nouveau redémarrage, ils reviennent à 1,0 s. Cause non vérifiée ; sans doute le cache disque du NAS, vidé par le redémarrage.
+
+Le même jour, fichier modifié, renommé et supprimé, par un script (il n'est pas dans le dépôt) qui crée un faux album de quatre pistes dans la vraie bibliothèque de musique, lance les scans par `POST /api/scan`, puis efface l'album : 12 vérifications, 0 échec.
+
+- Piste modifiée : relue, nouveau titre, même identifiant, progression gardée.
+- Piste renommée : lue comme un nouveau fichier, sans progression ; l'ancien identifiant répond 404. Remise à son ancien nom, elle retrouve son identifiant et sa progression.
+- Piste supprimée : absente de l'album, 404. Piste intacte : non relue, progression gardée.
+- Album effacé : la bibliothèque revient à ses 1 351 éléments et 16 817 fichiers.
 
 ### Le vrai MusicBrainz
 
@@ -328,6 +335,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres d'une vidéo de plus de 4 Go (une piste de texte fait lire tout le fichier, et ffmpeg est arrêté après 120 s), les fichiers de sous-titres posés à côté d'une vidéo, l'affichage d'un PGS, plus de deux `.epub`, la musique autre que MP3 et FLAC, les images autres que les pochettes et une affiche, la boîte de réception, le bot Discord, le scan d'un fichier modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
+- Sur le NAS : les sous-titres d'une vidéo de plus de 4 Go (une piste de texte fait lire tout le fichier, et ffmpeg est arrêté après 120 s), les fichiers de sous-titres posés à côté d'une vidéo, l'affichage d'un PGS, plus de deux `.epub`, la musique autre que MP3 et FLAC, les images autres que les pochettes et une affiche, la boîte de réception, le bot Discord, le scan d'un film, d'un épisode ou d'un livre modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS. Le vrai TMDB n'est appelé que depuis Windows (voir « Le vrai TMDB »), MusicBrainz, Wikidata et Wikipédia depuis Windows et depuis l'image Linux.
