@@ -193,7 +193,15 @@ Le même jour, les sous-titres texte de gros fichiers pendant que le NAS est occ
 | film de 29,9 Go | 55,4 s | arrêt à 120 s, pendant une copie à 49 Mo/s et l'extraction d'un PGS |
 | épisode de 15,1 Go | 21,0 s | 83,3 s, sans doute pendant la même extraction de PGS |
 
-L'API répond alors 500, « conversion impossible : délai de 120 secondes dépassé », et ne garde rien ; la même piste, redemandée au repos, est extraite. Le hub Python n'est pas essayé dans ces conditions. L'API laisse depuis 900 s (voir « Écarts connus ») ; ce n'est pas encore essayé sur le NAS.
+L'API répond alors 500, « conversion impossible : délai de 120 secondes dépassé », et ne garde rien ; la même piste, redemandée au repos, est extraite. Le hub Python n'est pas essayé dans ces conditions. L'API laisse depuis 900 s (voir « Écarts connus »).
+
+Le même jour, mise à jour vers l'image `media_hub_api:0.59.2-08a4a10` (workflow « Image »), retour à `0.59.2-e0192d3`, puis de nouveau la nouvelle, en changeant l'étiquette dans le YAML de l'application. Entre les deux images, seule la limite des sous-titres change : ni migration ni changement de la base. Par un script qui n'est pas dans le dépôt :
+
+- après chaque changement, les mêmes réponses qu'avant : environ 131 200 valeurs (comptes, listes, demandes, bibliothèques avec leur progression, fiches prises partout), 0 différence ;
+- la session ouverte avant la mise à jour marche encore, et la connexion par mot de passe aussi ;
+- une piste marquée écoutée sous la nouvelle image l'est encore après le retour ;
+- l'image en place à la fin est relevée par `docker inspect` ; celle du retour ne l'est pas, seul le redémarrage du serveur est constaté ;
+- avec la nouvelle image, une piste texte du film de 29,9 Go est extraite en 225,7 s, pendant une copie à 61 Mo/s et l'extraction d'un PGS : plus que l'ancienne limite. L'épisode de 15,1 Go : 20,9 s au repos. Le film de 49,0 Go n'est pas remesuré, ses pistes étant en cache.
 
 ### Le vrai MusicBrainz
 
@@ -379,6 +387,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, les sous-titres texte d'un gros film sur un NAS occupé avec la limite de 900 s, une mise à jour de l'image et le retour à l'ancienne.
+- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image qui migre la base.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande (le journal ne montre que les échecs définitifs).
