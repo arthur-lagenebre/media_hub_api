@@ -174,6 +174,7 @@ Le même jour, l'enrichissement de bibliothèques entières (`POST /api/enrich`)
 Le même jour, les deux plus longues tâches, par des scripts qui ne sont pas dans le dépôt : toutes deux au bout, 0 échec.
 
 - Films manquants des personnes (`POST /api/enrich/people`), avec `force` : 4 602 personnes et 52 074 films retenus en 21,9 min. Sur 299 personnes mesurées, 1 avait sa photo avant et 283 après ; sur 200 affiches de films manquants, 1 avant et 199 après. Trois photos et neuf affiches sont regardées : bonnes. Une fiche est la même dans media_hub, d'après le propriétaire.
+- Films manquants des personnes des séries (`{"lib": "<séries>"}`), lancés ensuite avec `force` : 1 175 personnes en 4,7 min, 0 échec. Sur 298 personnes mesurées, 54 avaient leur photo avant et 293 après ; sur 200 affiches, 181 avant, venues de la tâche des films, et 199 après. Trois photos et neuf affiches sont regardées : bonnes. Une fiche est la même dans media_hub, d'après le propriétaire.
 - Musique, avec `force` : 225 fiches d'artistes en 288 s.
 - Une sauvegarde contient les fiches, pas leurs images. Sans `force`, une personne connue depuis moins de 30 jours est sautée, et ses images restent absentes : après une restauration dans un dossier neuf, relancer ces tâches avec `force`.
 
@@ -362,4 +363,4 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
 - Sur le NAS : les sous-titres dans une vraie application, ceux d'un gros film pendant que le NAS est occupé, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un film, d'un épisode ou d'un livre modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
-- Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande (le journal ne montre que les échecs définitifs), les films manquants des personnes des séries.
+- Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande (le journal ne montre que les échecs définitifs).
