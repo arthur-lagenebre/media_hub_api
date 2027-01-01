@@ -218,7 +218,7 @@ Le même jour encore, même image, deux essais de plus dans la boîte de récept
 - deux envois du même nom exact, l'un après l'autre puis en même temps : le second prend « (2) », et les 4 fichiers gardent chacun leur contenu ;
 - `docker restart` pendant un envoi (11,0 s) : l'API répond 2 s après la coupure, la session tient, l'envoi coupé n'est pas dans la liste et les fichiers d'avant sont intacts. Mais un `.part` de 1,8 Go reste, et le fichier renvoyé prend « (2) » : le serveur laissait 30 s aux requêtes en cours, et Docker l'arrête en force au bout de 10 s.
 
-Corrigé ensuite : le serveur leur laisse 5 s, puis les coupe, efface le `.part` et s'arrête. Sous Windows, un arrêt pendant un envoi dure 5,2 s au lieu de 30,2 s, sans `.part` (5 arrêts sur 5) ; sous Linux, `ShutdownTests` le vérifie avec SIGTERM. Pas encore rejoué sur le NAS.
+Corrigé ensuite : le serveur leur laisse 5 s, puis les coupe, efface le `.part` et s'arrête. Sous Windows, un arrêt pendant un envoi dure 5,2 s au lieu de 30,2 s, sans `.part` (5 arrêts sur 5) ; sous Linux, `ShutdownTests` le vérifie avec SIGTERM. Rejoué sur le NAS le même jour, image `0.59.2-9431c52` relevée par `docker inspect` : `docker restart` pendant un envoi dure 5,9 s, l'API répond 2 s après la coupure, la session tient, aucun `.part` ne reste, le fichier renvoyé garde son nom et les fichiers d'avant sont intacts (un seul arrêt).
 
 ### Le vrai MusicBrainz
 
@@ -405,6 +405,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, dans la boîte de réception un disque plein, un envoi depuis l'extérieur et la correction de l'arrêt pendant un envoi, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image qui migre la base.
+- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, dans la boîte de réception un disque plein, un envoi depuis l'extérieur et l'effacement d'un `.part` de plus d'un jour, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image qui migre la base.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande (le journal ne montre que les échecs définitifs).
