@@ -193,7 +193,7 @@ Le même jour, les sous-titres texte de gros fichiers pendant que le NAS est occ
 | film de 29,9 Go | 55,4 s | arrêt à 120 s, pendant une copie à 49 Mo/s et l'extraction d'un PGS |
 | épisode de 15,1 Go | 21,0 s | 83,3 s, sans doute pendant la même extraction de PGS |
 
-L'API répond alors 500, « conversion impossible : délai de 120 secondes dépassé », et ne garde rien ; la même piste, redemandée au repos, est extraite. Le hub Python n'est pas essayé dans ces conditions.
+L'API répond alors 500, « conversion impossible : délai de 120 secondes dépassé », et ne garde rien ; la même piste, redemandée au repos, est extraite. Le hub Python n'est pas essayé dans ces conditions. L'API laisse depuis 900 s (voir « Écarts connus ») ; ce n'est pas encore essayé sur le NAS.
 
 ### Le vrai MusicBrainz
 
@@ -344,6 +344,7 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - Une erreur interne (500) répond « erreur interne » sans détail ; le détail est au journal.
 - Les chemins ne tiennent pas compte de la casse ni d'une barre oblique finale (`/API/users/` répond), l'authentification s'appliquant de la même façon.
 - Un son AC-3 ou E-AC-3 recopié (`m=remux&ca=1`, pour un lecteur qui l'annonce) est lisible avec le C#, qui ajoute `delay_moov` aux options `-movflags` de ffmpeg, et `-use_editlist 0` pour que le flux commence toujours à l'image clé ; le hub Python répond 200 avec un flux vide (écart voulu). Les autres flux gardent les mêmes options.
+- L'extraction d'une piste de sous-titres texte, ou la conversion d'un `.ass` ou `.ssa` voisin, est arrêtée au bout de 900 s, comme celle d'un PGS ; le hub Python s'arrête à 120 s, trop peu pour un gros film sur un NAS occupé (écart voulu).
 - Le flux converti (`/media/<id>/stream`) est envoyé par morceaux (`Transfer-Encoding: chunked`), là où le hub Python ferme la connexion pour marquer la fin. Les deux annoncent `Connection: close`. Les lecteurs ne voient pas la différence.
 - Un fichier `.webm` a pour conteneur `webm` dans le plan de lecture et dans `GET /api/entry/<id>`, si son image est en VP8, VP9 ou AV1 et tous ses sons en Opus ou Vorbis : un lecteur qui annonce `webm` (ou `mkv`) le reçoit tel quel. Le hub Python le prend pour un `mkv`, car ffprobe nomme les deux « matroska,webm », et l'envoie en remux à un lecteur qui n'annonce pas `mkv` (écart voulu). Le résumé gardé en base reste `mkv` des deux côtés : rien n'est à sonder de nouveau.
 - La table des matières d'un epub lit les entités HTML non déclarées (`&nbsp;`…) avec la table de .NET ; une entité très rare peut s'y écrire autrement.
@@ -378,6 +379,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
+- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, les sous-titres texte d'un gros film sur un NAS occupé avec la limite de 900 s, une mise à jour de l'image et le retour à l'ancienne.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande (le journal ne montre que les échecs définitifs).

@@ -20,6 +20,7 @@ public static partial class Subtitles
         ["da"] = "Dansk", ["no"] = "Norsk", ["fi"] = "Suomi", ["pl"] = "Polski", ["ru"] = "Русский", ["ko"] = "한국어", ["zh"] = "中文", ["ar"] = "العربية", ["he"] = "עברית", ["tr"] = "Türkçe"
     };
 
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(900);          // ffmpeg lit tout le fichier pour en sortir une piste : plus de 120 s pour un film de 30 à 50 Go sur un NAS occupé
     private static readonly HashSet<string> SideExtensions = [".srt", ".vtt", ".ass", ".ssa"];
 
     // Les octets 0x80 à 0x9F en Windows-1252 ; 0 : octet sans caractère.
@@ -116,16 +117,16 @@ public static partial class Subtitles
 
         List<string> command = ["-v", "error", "-nostdin", "-i", source, .. stream is null ? [] : new[] { "-map", $"0:s:{stream}" }, "-f", "webvtt", "pipe:1"];
 
-        return Encoding.UTF8.GetString(await RunFfmpegAsync(ffmpeg, command, TimeSpan.FromSeconds(120), "conversion impossible", cancel));
+        return Encoding.UTF8.GetString(await RunFfmpegAsync(ffmpeg, command, "conversion impossible", cancel));
     }
 
-    /// <summary>Une piste PGS du fichier telle quelle (.sup) : ffmpeg lit tout le fichier pour la trouver, d'où le délai large.</summary>
+    /// <summary>Une piste PGS du fichier telle quelle (.sup).</summary>
     public static Task<byte[]> FfmpegSupAsync(string ffmpeg, string source, int stream, CancellationToken cancel)
     {
         if (ffmpeg.Length == 0)
             throw new HttpError(500, "ffmpeg est introuvable : impossible d'extraire ces sous-titres.");
 
-        return RunFfmpegAsync(ffmpeg, ["-v", "error", "-nostdin", "-i", source, "-map", $"0:s:{stream}", "-c", "copy", "-f", "sup", "pipe:1"], TimeSpan.FromSeconds(900), "extraction impossible", cancel);
+        return RunFfmpegAsync(ffmpeg, ["-v", "error", "-nostdin", "-i", source, "-map", $"0:s:{stream}", "-c", "copy", "-f", "sup", "pipe:1"], "extraction impossible", cancel);
     }
 
     /// <summary>Un fichier voisin en WebVTT : lu tel quel (.vtt), converti (.srt) ou passé à ffmpeg (.ass, .ssa).</summary>
@@ -172,13 +173,13 @@ public static partial class Subtitles
         return found;
     }
 
-    private static async Task<byte[]> RunFfmpegAsync(string ffmpeg, IEnumerable<string> command, TimeSpan timeout, string failure, CancellationToken cancel)
+    private static async Task<byte[]> RunFfmpegAsync(string ffmpeg, IEnumerable<string> command, string failure, CancellationToken cancel)
     {
         ToolOutput done;
 
         try
         {
-            done = await ToolRun.RunAsync(ffmpeg, command, timeout, cancel);
+            done = await ToolRun.RunAsync(ffmpeg, command, Limit, cancel);
         }
         catch (ToolFailure e)
         {
