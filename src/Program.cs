@@ -53,6 +53,7 @@ catch (InvalidOperationException e)
     return 1;
 }
 
+builder.Services.Configure<HostOptions>(x => x.ShutdownTimeout = TimeSpan.FromSeconds(5));          // moins que les 10 s de Docker avant d'arrêter en force : un envoi en cours est coupé ici, et son `.part` effacé
 builder.Services.AddSingleton(config);
 builder.Services.AddSingleton(database);
 builder.Services.AddSingleton(new SessionTokens(secret, TimeProvider.System));
