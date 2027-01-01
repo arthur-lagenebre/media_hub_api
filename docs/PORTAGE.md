@@ -203,6 +203,16 @@ Le même jour, mise à jour vers l'image `media_hub_api:0.59.2-08a4a10` (workflo
 - l'image en place à la fin est relevée par `docker inspect` ; celle du retour ne l'est pas, seul le redémarrage du serveur est constaté ;
 - avec la nouvelle image, une piste texte du film de 29,9 Go est extraite en 225,7 s, pendant une copie à 61 Mo/s et l'extraction d'un PGS : plus que l'ancienne limite. L'épisode de 15,1 Go : 20,9 s au repos. Le film de 49,0 Go n'est pas remesuré, ses pistes étant en cache.
 
+Le même jour, boîte de réception sur l'image `0.59.2-08a4a10`, avec `HUB_INBOX` et `HUB_INBOX_KEEP_FREE` par défaut (`/data/inbox`, 10 Gio gardés), depuis un PC du réseau local et par un script qui n'est pas dans le dépôt :
+
+- un fichier de 4,7 Go (plus de 4 Gio) envoyé à 115 Mo/s et relu à 119 Mo/s ; même SHA-256 sur le PC, par l'API et sur le disque du NAS. Pendant l'envoi, un 2e envoi est accepté, le 3e refusé (429), et `/api/state` répond en 40 ms au plus ;
+- place libre : l'API accepte jusqu'à 7 165 Gio et refuse (507) à 7 166, soit 7 175 à 7 176 Gio libres ; `df` en donne 7 172 avec le gros fichier en place ;
+- un envoi coupé après 200 Mo sur 1 000 ne laisse rien, ni dans la liste ni en `.part`, et le même nom resservi est gardé tel quel ;
+- accents, caractères japonais, émoji et sous-dossiers : noms corrects sur le disque, fichiers à `1000:1000`, relecture entière et partielle (`Range`) identique ;
+- refus attendus : 401 sans session, 415 (`.exe`, même de 30 Mo), 400 (fichier vide, `..`, 5 niveaux), 411 (sans `Content-Length`, en morceaux) ;
+- un compte sans le droit d'envoyer est refusé (403) ; avec ce droit, il ne voit que ses fichiers et ne peut ni télécharger ni supprimer ceux d'un autre. Compte supprimé : son fichier reste, marqué `deleted` ;
+- deux noms qui ne diffèrent que par la casse donnent deux fichiers, sans « (2) » : le disque du NAS distingue la casse, et le code du hub Python fait le même choix.
+
 ### Le vrai MusicBrainz
 
 Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la médiathèque factice, plus Daft Punk, Björk, Radiohead, « Various Artists » et un identifiant qui n'existe pas. Les deux hubs passent par un relais local qui ne laisse sortir que MusicBrainz, une requête toutes les 1,5 s, avec un `User-Agent` neutre (celui du hub nomme le dépôt de son auteur). 38 comparaisons, 0 écart : fiches gardées dans la base, pages d'artistes, huit recherches (accents, `/`, apostrophe, guillemets, japonais, aucun résultat), choix d'une fiche, demandes, journal.
@@ -387,6 +397,6 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La correction de la clé de tri du 29/12/2026 est dans l'image du 31/12/2026, mais son effet n'y est pas regardé, et `deploiement.py` n'est pas rejoué.
 - Ce qui reste à regarder sur de vrais appareils (télé, VLC, Safari, téléphones) : voir la fin de « Dans un navigateur ».
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
-- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image qui migre la base.
+- Sur le NAS : les sous-titres dans une vraie application, plus de deux `.epub`, la musique autre que MP3 et FLAC, dans la boîte de réception deux envois du même nom exact, un disque plein, un redémarrage pendant un envoi et un envoi depuis l'extérieur, le bot Discord, le scan d'un `.epub` modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image qui migre la base.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
 - Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande (le journal ne montre que les échecs définitifs).
