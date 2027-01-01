@@ -164,6 +164,13 @@ Le même jour, les sous-titres restants, par un script qui n'est pas dans le dé
 - Texte : 16,7 s pour un film de 10,8 Go, 109,8 s pour un film de 49,0 Go, le plus gros de ceux qui ont du texte. C'est tout près des 120 s après lesquelles ffmpeg est arrêté, comme dans le hub Python : un NAS occupé peut suffire à faire échouer un tel film. Chaque piste relit tout le fichier la première fois, puis vient du cache.
 - L'affiche d'un film et la photo d'un acteur, servies réduites, sont regardées : bonnes.
 
+Le même jour, l'enrichissement de bibliothèques entières (`POST /api/enrich`) avec les vrais services, par un script qui n'est pas dans le dépôt : trois tâches au bout, 0 échec. Trois fiches (une série, les films manquants d'une saga, un artiste) sont les mêmes dans media_hub, d'après le propriétaire.
+
+- Séries, avec `force` : 121 fiches sur 121 en 89 s. Deux avertissements « à vérifier sur la fiche » : un titre que deux fiches TMDB partagent, et un titre TMDB éloigné du nom du dossier.
+- Films, avec `force` : 115 sagas et 568 notes en 69 s. Les affiches des 13 films manquants, absentes de la base restaurée d'une sauvegarde, sont maintenant servies.
+- Musique, sans `force` : 81 fiches en 162 s, les autres ayant moins de 30 jours.
+- Restent sans note 7 films et 6 séries, tous avec une fiche TMDB.
+
 ### Le vrai MusicBrainz
 
 Le 25/12/2026, `parity/musicbrainz_reel.py`, avec l'accord du propriétaire : la médiathèque factice, plus Daft Punk, Björk, Radiohead, « Various Artists » et un identifiant qui n'existe pas. Les deux hubs passent par un relais local qui ne laisse sortir que MusicBrainz, une requête toutes les 1,5 s, avec un `User-Agent` neutre (celui du hub nomme le dépôt de son auteur). 38 comparaisons, 0 écart : fiches gardées dans la base, pages d'artistes, huit recherches (accents, `/`, apostrophe, guillemets, japonais, aucun résultat), choix d'une fiche, demandes, journal.
@@ -349,4 +356,4 @@ var tryItem = function () { this.removeEventListener('error', tryItem); this.add
 - La bascule : l'image tourne sur le vrai NAS à côté de media_hub (voir « Sur le vrai NAS, à côté de media_hub »), mais `deploy/docker-compose.extrait.yml`, qui remplace media_hub, n'y est pas lancé, ni derrière le vrai tailscale. L'image n'est construite que pour amd64.
 - Sur le NAS : les sous-titres dans une vraie application, ceux d'un gros film pendant que le NAS est occupé, plus de deux `.epub`, la musique autre que MP3 et FLAC, la boîte de réception, le bot Discord, le scan d'un film, d'un épisode ou d'un livre modifié, renommé ou supprimé, une coupure de courant, une mise à jour de l'image et le retour à l'ancienne.
 - La saisie du mot de passe tapée à la main, ou depuis le shell du NAS.
-- Les services extérieurs depuis le NAS, au-delà d'une recherche, d'une personne et d'un artiste : l'enrichissement d'une bibliothèque entière, les fiches TMDB des séries, les films manquants des sagas.
+- Les services extérieurs depuis le NAS : les réessais quand MusicBrainz refuse une demande, les fiches d'artistes de toute la bibliothèque redemandées d'un coup (`force`), les films manquants de toutes les personnes (`POST /api/enrich/people`).
